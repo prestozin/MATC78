@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#172b4d" />
+  <meta name="description" content="Trilhas de aprendizagem sobre lógica de programação, diversidade e respeito." />
+  <title>Trilha — Aprender, criar e respeitar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Trilha, início">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>trilha<span class="brand-dot">.</span></span>
+      </a>
+      <div class="sidebar-label">APRENDIZADO</div>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Início</button>
+        <button class="nav-item" data-view="journey"><span class="nav-icon">◎</span> Minha jornada</button>
+        <button class="nav-item" data-view="achievements"><span class="nav-icon">✧</span> Conquistas</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-spark">✦</div>
+          <strong>Aprender é uma aventura!</strong>
+          <p>Um passo de cada vez, no seu ritmo.</p>
+        </div>
+        <div class="profile">
+          <div class="avatar">A</div>
+          <div><strong>Aprendiz</strong><span>Explorador(a)</span></div>
+          <span class="profile-menu">•••</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Espaço de aprendizagem <span>/</span> <strong id="breadcrumbCurrent">Início</strong></div>
+        <div class="top-actions">
+          <div class="streak"><span>✦</span> <strong id="streakCount">0</strong><small>estrelas</small></div>
+          <button class="avatar small-avatar" aria-label="Perfil">A</button>
+        </div>
+      </header>
+
+      <section class="view active" id="homeView">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> SUA JORNADA COMEÇA AQUI</div>
+            <h1>Olá, aprendiz! <span class="wave">✳</span><br>Vamos descobrir coisas <em>incríveis?</em></h1>
+            <p class="welcome-copy">Aprenda lógica de programação enquanto explora a diversidade, a história e o respeito. Cada descoberta é uma nova conquista.</p>
+            <button class="primary-button" id="continueButton">Continuar aprendendo <span>→</span></button>
+          </div>
+          <div class="hero-art" aria-label="Ilustração abstrata de formas coloridas e estrelas">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="hero-sun">✦</div><div class="hero-shape shape-one"></div><div class="hero-shape shape-two"></div><div class="hero-shape shape-three"></div>
+            <div class="hero-star star-one">✳</div><div class="hero-star star-two">✦</div><div class="hero-star star-three">✧</div>
+            <div class="hero-note">IDEIAS<br>QUE TRANSFORMAM</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-icon purple">✧</div><div><span>Seu progresso</span><strong id="progressPercent">0%</strong></div><div class="mini-progress"><i id="overallProgress"></i></div></article>
+          <article class="stat-card"><div class="stat-icon yellow">★</div><div><span>Estrelas conquistadas</span><strong id="starTotal">0</strong></div><small class="stat-foot">Continue explorando!</small></article>
+          <article class="stat-card"><div class="stat-icon mint">▣</div><div><span>Módulos concluídos</span><strong id="completedTotal">0 <small>/ 5</small></strong></div><small class="stat-foot">Sua jornada está só começando</small></article>
+        </div>
+
+        <div class="section-heading"><div><div class="eyebrow">TRILHA DE APRENDIZAGEM</div><h2>Suas próximas descobertas</h2></div><button class="text-button" data-go="journey">Ver jornada completa <span>→</span></button></div>
+        <div class="module-grid" id="moduleGrid"></div>
+        <div class="bottom-banner"><div class="banner-icon">✳</div><div><strong>Todo mundo tem algo incrível para ensinar.</strong><p>Respeitar as diferenças é o primeiro passo para construir um mundo melhor.</p></div><span class="banner-decoration">✦</span></div>
+      </section>
+
+      <section class="view" id="journeyView">
+        <div class="page-intro"><div class="eyebrow">SEU CAMINHO</div><h1>Minha jornada</h1><p>Cinco módulos para aprender, praticar e transformar ideias em atitudes.</p></div>
+        <div class="journey-list" id="journeyList"></div>
+      </section>
+
+      <section class="view" id="achievementsView">
+        <div class="page-intro"><div class="eyebrow">CADA PASSO CONTA</div><h1>Minhas conquistas</h1><p>Veja as estrelas e os emblemas que você ganhou ao longo da jornada.</p></div>
+        <div class="achievement-summary"><div class="big-star">★</div><div><span>TOTAL DE ESTRELAS</span><strong id="achievementStars">0</strong><p>Estrelas são conquistadas ao concluir os desafios.</p></div></div>
+        <h2 class="subheading">Emblemas</h2><div class="badge-grid" id="badgeGrid"></div>
+      </section>
+
+      <section class="view lesson-view" id="lessonView">
+        <button class="back-link" id="backToHome">← Voltar à trilha</button>
+        <div id="lessonContent"></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
