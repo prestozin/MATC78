@@ -55,7 +55,35 @@
         <article class="lesson-body"><span class="eyebrow">VAMOS DESCOBRIR</span><h2>{{ facade.currentModule().stages[facade.currentStage()].title }}</h2><p>{{ facade.currentModule().stages[facade.currentStage()].body }}</p>@if (facade.currentModule().stages[facade.currentStage()].callout) {<div class="lesson-callout">💡 {{ facade.currentModule().stages[facade.currentStage()].callout }}</div>}<p>Pense em como essa ideia aparece no seu dia a dia. Aprender também é observar, conversar e experimentar.</p></article>
       } @else {
         <article class="lesson-body quiz-panel"><span class="eyebrow">DESAFIO FINAL</span><h2>Hora de testar o que aprendeu!</h2><p>Responda às perguntas. Você precisa acertar pelo menos 75% para desbloquear a próxima unidade.</p><div class="quiz-progress"><span>{{ facade.answeredCount() }} de {{ facade.currentModule().quiz.length }} respondidas</span><div><i [style.width.%]="facade.answeredCount() / facade.currentModule().quiz.length * 100"></i></div></div>
-          @for (question of facade.currentModule().quiz; track question.q; let questionIndex = $index) {<div class="quiz-question"><div class="question-kicker">PERGUNTA {{ questionIndex + 1 }}</div><h3>{{ question.q }}</h3>@for (option of question.opts; track option; let optionIndex = $index) {<button type="button" class="quiz-option" [class.correct]="facade.isAnswered(questionIndex) && optionIndex === question.a" [class.wrong]="facade.isWrong(questionIndex, optionIndex)" [disabled]="facade.isAnswered(questionIndex) || facade.quizSubmitted()" (click)="facade.answerQuestion(questionIndex, optionIndex)"><span class="option-letter">{{ 'ABC'[optionIndex] }}</span><span>{{ option }}</span><span class="option-result">{{ facade.isAnswered(questionIndex) && optionIndex === question.a ? '✓' : facade.isWrong(questionIndex, optionIndex) ? '✕' : '' }}</span></button>}@if (facade.isAnswered(questionIndex)) {<div class="feedback" [class.good]="facade.quizAnswers()[questionIndex] === question.a" [class.bad]="facade.quizAnswers()[questionIndex] !== question.a" role="status"><strong>{{ facade.quizAnswers()[questionIndex] === question.a ? 'Muito bem! Resposta certa.' : 'Quase! Vamos aprender.' }}</strong>{{ question.why }}</div>}}</div>}
+          @for (question of facade.currentModule().quiz; track question.q; let questionIndex = $index) {
+            <div class="quiz-question">
+              <div class="question-kicker">PERGUNTA {{ questionIndex + 1 }}</div>
+              <h3>{{ question.q }}</h3>
+              @for (option of question.opts; track option; let optionIndex = $index) {
+                <button
+                  type="button"
+                  class="quiz-option"
+                  [class.correct]="facade.isAnswered(questionIndex) && optionIndex === question.a"
+                  [class.wrong]="facade.isWrong(questionIndex, optionIndex)"
+                  [disabled]="facade.isAnswered(questionIndex) || facade.quizSubmitted()"
+                  (click)="facade.answerQuestion(questionIndex, optionIndex)">
+                  <span class="option-letter">{{ 'ABC'[optionIndex] }}</span>
+                  <span>{{ option }}</span>
+                  <span class="option-result">{{ facade.isAnswered(questionIndex) && optionIndex === question.a ? '✓' : facade.isWrong(questionIndex, optionIndex) ? '✕' : '' }}</span>
+                </button>
+              }
+              @if (facade.isAnswered(questionIndex)) {
+                <div
+                  class="feedback"
+                  [class.good]="facade.quizAnswers()[questionIndex] === question.a"
+                  [class.bad]="facade.quizAnswers()[questionIndex] !== question.a"
+                  role="status">
+                  <strong>{{ facade.quizAnswers()[questionIndex] === question.a ? 'Muito bem! Resposta certa.' : 'Quase! Vamos aprender.' }}</strong>
+                  {{ question.why }}
+                </div>
+              }
+            </div>
+          }
           @if (facade.quizSubmitted()) {<div class="feedback" [class.good]="facade.quizScore() >= 75" [class.bad]="facade.quizScore() < 75"><strong>{{ facade.quizScore() >= 75 ? 'Incrível! Unidade concluída!' : 'Não desista! Tente mais uma vez.' }}</strong>Você acertou {{ facade.quizScore() }}%.</div>}
         </article>
       }
