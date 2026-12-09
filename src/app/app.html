@@ -1,6 +1,6 @@
 <div class="app-shell">
   <header class="topbar">
-    <a class="brand" href="#" (click)="$event.preventDefault(); facade.navigate('home')"><span class="brand-mark">✦</span><span>trilha<span class="brand-dot">.</span></span></a>
+    <a class="brand" href="#" (click)="$event.preventDefault(); facade.navigate('home')"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
     <nav class="top-nav" aria-label="Navegação principal">
       <button [class.active]="facade.currentView() === 'home' || facade.currentView() === 'lesson'" (click)="facade.navigate('home')">Aprender</button>
       <button [class.active]="facade.currentView() === 'journey'" (click)="facade.navigate('journey')">Jornada</button>
@@ -16,7 +16,7 @@
   @if (facade.currentView() === 'home' || facade.currentView() === 'journey') {
     <main class="dashboard">
       <section class="learning-column">
-        <div class="welcome-card">
+        @if (facade.currentView() === 'home') {\n        <div class="welcome-card">
           <div><span class="eyebrow">SUA AVENTURA DE APRENDIZAGEM</span><h1>Vamos aprender<br><em>brincando?</em></h1><p>Explore a lógica, descubra novas ideias e construa um mundo com mais respeito.</p><button class="primary-button" (click)="facade.continueLearning()">CONTINUAR APRENDENDO <span>→</span></button></div>
           <div class="mascot" aria-label="Mascote da Trilha"><div class="mascot-spark">✦</div><div class="mascot-face"><i></i><i></i><b></b></div><div class="mascot-feet"></div></div>
         </div>
@@ -33,7 +33,7 @@
           }
         </div>
       </section>
-      <aside class="right-rail">
+      @if (facade.currentView() === 'home') {\n      <aside class="right-rail">
         <article class="side-card daily-card"><span class="side-icon">🎯</span><h3>Meta diária</h3><p>Um pouquinho por dia faz toda a diferença!</p><div class="goal-track"><i [style.width.%]="facade.progressPercent()"></i></div><strong>{{ facade.progressPercent() }}% <small>da jornada concluída</small></strong></article>
         <article class="side-card star-card"><span class="side-icon">⭐</span><h3>Suas estrelas</h3><strong class="big-number">{{ facade.progress().stars }}</strong><p>Continue aprendendo para ganhar mais!</p></article>
         <article class="side-card encouragement"><div class="mini-mascot">✦</div><h3>Você consegue!</h3><p>Cada tentativa é uma oportunidade de aprender algo novo.</p></article>
