@@ -16,11 +16,27 @@
   @if (facade.currentView() === 'home' || facade.currentView() === 'journey') {
     <main class="dashboard">
       <section class="learning-column">
-        @if (facade.currentView() === 'home') {\n        <div class="welcome-card">
-          <div><span class="eyebrow">SUA AVENTURA DE APRENDIZAGEM</span><h1>Vamos aprender<br><em>brincando?</em></h1><p>Explore a lógica, descubra novas ideias e construa um mundo com mais respeito.</p><button class="primary-button" (click)="facade.continueLearning()">CONTINUAR APRENDENDO <span>→</span></button></div>
-          <div class="mascot" aria-label="Mascote da Trilha"><div class="mascot-spark">✦</div><div class="mascot-face"><i></i><i></i><b></b></div><div class="mascot-feet"></div></div>
+        @if (facade.currentView() === 'home') {
+          <div class="welcome-card">
+            <div><span class="eyebrow">SUA AVENTURA DE APRENDIZAGEM</span><h1>Vamos aprender<br><em>brincando?</em></h1><p>Explore a lógica, descubra novas ideias e construa um mundo com mais respeito.</p><button class="primary-button" (click)="facade.continueLearning()">CONTINUAR APRENDENDO <span>→</span></button></div>
+            <div class="mascot" aria-label="Mascote do Ediverso"><div class="mascot-spark">✦</div><div class="mascot-face"><i></i><i></i><b></b></div><div class="mascot-feet"></div></div>
+          </div>
+        } @else {
+          <section class="journey-overview">
+            <span class="eyebrow">SEU PROGRESSO</span>
+            <h1>Sua jornada no Ediverso</h1>
+            <p>Acompanhe cada etapa da sua aprendizagem. Cada unidade concluída abre um novo caminho.</p>
+            <div class="journey-stats">
+              <div><strong>{{ facade.completedCount() }}/5</strong><span>unidades concluídas</span></div>
+              <div><strong>{{ facade.progress().stars }}</strong><span>estrelas conquistadas</span></div>
+              <div><strong>{{ facade.progressPercent() }}%</strong><span>da jornada completa</span></div>
+            </div>
+          </section>
+        }
+        <div class="path-title">
+          <div><span class="eyebrow">{{ facade.currentView() === 'journey' ? 'MAPA DE APRENDIZAGEM' : 'SEU CAMINHO' }}</span><h2>{{ facade.currentView() === 'journey' ? 'Todas as unidades' : 'Continue aprendendo' }}</h2><p>{{ facade.currentView() === 'journey' ? 'Veja o que você já conquistou e o que vem pela frente.' : 'Conclua uma unidade para desbloquear a próxima.' }}</p></div>
+          <div class="progress-ring"><strong>{{ facade.completedCount() }}/5</strong><small>unidades</small></div>
         </div>
-        <div class="path-title"><div><span class="eyebrow">SEU CAMINHO</span><h2>{{ facade.currentView() === 'journey' ? 'Sua jornada completa' : 'Continue sua trilha' }}</h2><p>Conclua uma unidade para desbloquear a próxima.</p></div><div class="progress-ring"><strong>{{ facade.completedCount() }}/5</strong><small>unidades</small></div></div>
         <div class="unit-map">
           @for (module of facade.modules; track module.id; let index = $index) {
             <article class="unit-row" [class.done]="facade.moduleStatus(module) === 'done'" [class.locked]="facade.moduleStatus(module) === 'locked'" [class.current]="facade.moduleStatus(module) === 'open'">
@@ -33,11 +49,13 @@
           }
         </div>
       </section>
-      @if (facade.currentView() === 'home') {\n      <aside class="right-rail">
-        <article class="side-card daily-card"><span class="side-icon">🎯</span><h3>Meta diária</h3><p>Um pouquinho por dia faz toda a diferença!</p><div class="goal-track"><i [style.width.%]="facade.progressPercent()"></i></div><strong>{{ facade.progressPercent() }}% <small>da jornada concluída</small></strong></article>
-        <article class="side-card star-card"><span class="side-icon">⭐</span><h3>Suas estrelas</h3><strong class="big-number">{{ facade.progress().stars }}</strong><p>Continue aprendendo para ganhar mais!</p></article>
-        <article class="side-card encouragement"><div class="mini-mascot">✦</div><h3>Você consegue!</h3><p>Cada tentativa é uma oportunidade de aprender algo novo.</p></article>
-      </aside>
+      @if (facade.currentView() === 'home') {
+        <aside class="right-rail">
+          <article class="side-card daily-card"><span class="side-icon">🎯</span><h3>Meta diária</h3><p>Um pouquinho por dia faz toda a diferença!</p><div class="goal-track"><i [style.width.%]="facade.progressPercent()"></i></div><strong>{{ facade.progressPercent() }}% <small>da jornada concluída</small></strong></article>
+          <article class="side-card star-card"><span class="side-icon">⭐</span><h3>Suas estrelas</h3><strong class="big-number">{{ facade.progress().stars }}</strong><p>Continue aprendendo para ganhar mais!</p></article>
+          <article class="side-card encouragement"><div class="mini-mascot">✦</div><h3>Você consegue!</h3><p>Cada tentativa é uma oportunidade de aprender algo novo.</p></article>
+        </aside>
+      }
     </main>
   }
 
