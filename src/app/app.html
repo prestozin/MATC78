@@ -14,40 +14,51 @@
   </header>
 
   @if (facade.currentView() === 'home' || facade.currentView() === 'journey') {
-    <main class="dashboard">
+    <main class="dashboard" [class.journey-dashboard]="facade.currentView() === 'journey'">
       <section class="learning-column">
         @if (facade.currentView() === 'home') {
           <div class="welcome-card">
             <div><span class="eyebrow">SUA AVENTURA DE APRENDIZAGEM</span><h1>Vamos aprender<br><em>brincando?</em></h1><p>Explore a lógica, descubra novas ideias e construa um mundo com mais respeito.</p><button class="primary-button" (click)="facade.continueLearning()">CONTINUAR APRENDENDO <span>→</span></button></div>
             <div class="mascot" aria-label="Mascote do Ediverso"><div class="mascot-spark">✦</div><div class="mascot-face"><i></i><i></i><b></b></div><div class="mascot-feet"></div></div>
           </div>
+          <div class="path-title"><div><span class="eyebrow">SEU PRÓXIMO PASSO</span><h2>Continue de onde parou</h2><p>Este é o módulo que você está aprendendo agora.</p></div></div>
+          <article class="active-module-card" [class.finished]="facade.progress().completed.includes(facade.currentLearningModule().id)">
+            <div class="active-module-heading">
+              <span class="active-module-icon">{{ facade.currentLearningModule().id }}</span>
+              <div><span class="unit-label">MÓDULO {{ facade.currentLearningModule().id }} • {{ facade.currentLearningModule().time }}</span><h3>{{ facade.currentLearningModule().title }}</h3><p>{{ facade.currentLearningModule().description }}</p></div>
+            </div>
+            <div class="active-module-progress">
+              <div><strong>Progresso do módulo</strong><span>{{ facade.progress().completed.includes(facade.currentLearningModule().id) ? 100 : facade.currentLearningProgress() }}%</span></div>
+              <div class="goal-track"><i [style.width.%]="facade.progress().completed.includes(facade.currentLearningModule().id) ? 100 : facade.currentLearningProgress()"></i></div>
+              <small>{{ facade.progress().completed.includes(facade.currentLearningModule().id) ? 'Módulo concluído! Você pode revisá-lo.' : 'Avance pelas lições e conclua o desafio para desbloquear o próximo módulo.' }}</small>
+            </div>
+            <button class="unit-button" (click)="facade.openModule(facade.currentLearningModule().id)">{{ facade.progress().completed.includes(facade.currentLearningModule().id) ? 'REVISAR MÓDULO' : 'CONTINUAR MÓDULO' }}</button>
+          </article>
+          <div class="home-overall-progress"><span>JORNADA COMPLETA</span><strong>{{ facade.completedCount() }} de 5 módulos concluídos</strong><div class="goal-track"><i [style.width.%]="facade.progressPercent()"></i></div><button class="text-link" (click)="facade.navigate('journey')">Ver todos os módulos →</button></div>
         } @else {
           <section class="journey-overview">
-            <span class="eyebrow">SEU PROGRESSO</span>
+            <span class="eyebrow">MAPA DE APRENDIZAGEM</span>
             <h1>Sua jornada no Ediverso</h1>
-            <p>Acompanhe cada etapa da sua aprendizagem. Cada unidade concluída abre um novo caminho.</p>
+            <p>Explore os cinco módulos da jornada. Conclua cada desafio para liberar o próximo.</p>
             <div class="journey-stats">
-              <div><strong>{{ facade.completedCount() }}/5</strong><span>unidades concluídas</span></div>
+              <div><strong>{{ facade.completedCount() }}/5</strong><span>módulos concluídos</span></div>
               <div><strong>{{ facade.progress().stars }}</strong><span>estrelas conquistadas</span></div>
-              <div><strong>{{ facade.progressPercent() }}%</strong><span>da jornada completa</span></div>
+              <div><strong>{{ facade.progressPercent() }}%</strong><span>jornada completa</span></div>
             </div>
           </section>
+          <div class="path-title"><div><span class="eyebrow">TODOS OS MÓDULOS</span><h2>Seu caminho de aprendizagem</h2><p>Veja o que já concluiu e o que ainda vai descobrir.</p></div></div>
+          <div class="unit-map">
+            @for (module of facade.modules; track module.id; let index = $index) {
+              <article class="unit-row" [class.done]="facade.moduleStatus(module) === 'done'" [class.locked]="facade.moduleStatus(module) === 'locked'" [class.current]="facade.moduleStatus(module) === 'open'">
+                <div class="unit-marker"><span>{{ facade.moduleStatus(module) === 'done' ? '✓' : facade.moduleStatus(module) === 'locked' ? '·' : index + 1 }}</span></div>
+                <div class="unit-card">
+                  <div class="unit-info"><span class="unit-label">MÓDULO {{ index + 1 }} <b>•</b> {{ module.time }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p><div class="unit-stars"><span>★</span><span>★</span><span>★</span><small>{{ module.stages.length }} lições + desafio</small></div></div>
+                  <button class="unit-button" [disabled]="facade.moduleStatus(module) === 'locked'" (click)="facade.openModule(module.id)">{{ facade.moduleStatus(module) === 'done' ? 'REVISAR' : facade.moduleStatus(module) === 'locked' ? 'EM BREVE' : 'COMEÇAR' }}</button>
+                </div>
+              </article>
+            }
+          </div>
         }
-        <div class="path-title">
-          <div><span class="eyebrow">{{ facade.currentView() === 'journey' ? 'MAPA DE APRENDIZAGEM' : 'SEU CAMINHO' }}</span><h2>{{ facade.currentView() === 'journey' ? 'Todas as unidades' : 'Continue aprendendo' }}</h2><p>{{ facade.currentView() === 'journey' ? 'Veja o que você já conquistou e o que vem pela frente.' : 'Conclua uma unidade para desbloquear a próxima.' }}</p></div>
-          <div class="progress-ring"><strong>{{ facade.completedCount() }}/5</strong><small>unidades</small></div>
-        </div>
-        <div class="unit-map">
-          @for (module of facade.modules; track module.id; let index = $index) {
-            <article class="unit-row" [class.done]="facade.moduleStatus(module) === 'done'" [class.locked]="facade.moduleStatus(module) === 'locked'" [class.current]="facade.moduleStatus(module) === 'open'">
-              <div class="unit-marker"><span>{{ facade.moduleStatus(module) === 'done' ? '✓' : facade.moduleStatus(module) === 'locked' ? '🔒' : module.icon }}</span></div>
-              <div class="unit-card">
-                <div class="unit-info"><span class="unit-label">UNIDADE {{ index + 1 }} <b>•</b> {{ module.time }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p><div class="unit-stars"><span>★</span><span>★</span><span>★</span><small>{{ module.stages.length }} lições + desafio</small></div></div>
-                <button class="unit-button" [disabled]="facade.moduleStatus(module) === 'locked'" (click)="facade.openModule(module.id)">{{ facade.moduleStatus(module) === 'done' ? 'REVISAR' : facade.moduleStatus(module) === 'locked' ? 'BLOQUEADO' : 'COMEÇAR' }}</button>
-              </div>
-            </article>
-          }
-        </div>
       </section>
       @if (facade.currentView() === 'home') {
         <aside class="right-rail">
