@@ -62,14 +62,17 @@
         </div>
 
         <div class="section-heading"><div><div class="eyebrow">TRILHA DE APRENDIZAGEM</div><h2>Suas próximas descobertas</h2></div><button class="text-button" (click)="facade.navigate('journey')">Ver jornada completa <span>→</span></button></div>
-        <div class="module-grid">
-          @for (module of facade.modules; track module.id) {
-            <article class="module-card" [class.locked]="facade.moduleStatus(module) === 'locked'">
-              <div class="module-top"><span class="module-number">MÓDULO 0{{ module.id }}</span><span class="module-illustration" [style.background]="module.tone" [style.color]="module.color">{{ module.icon }}</span></div>
-              <h3>{{ module.title }}</h3><p>{{ module.description }}</p>
-              <div class="module-bottom">
-                <span class="module-progress">{{ facade.moduleStatus(module) === 'done' ? '✓ Concluído' : module.time + ' · ' + module.stages.length + ' etapas' }}</span>
-                <button class="module-action" [disabled]="facade.moduleStatus(module) === 'locked'" (click)="facade.openModule(module.id)">{{ facade.moduleStatus(module) === 'done' ? 'Revisar módulo' : facade.moduleStatus(module) === 'locked' ? 'Bloqueado' : 'Começar módulo' }}</button>
+        <div class="path-heading">
+          <div><span class="path-kicker">SUA TRILHA</span><h2>Vamos aprender brincando!</h2><p>Complete uma unidade para desbloquear a próxima.</p></div>
+          <div class="path-total"><strong>{{ facade.completedCount() }}/5</strong><span>unidades</span></div>
+        </div>
+        <div class="learning-path">
+          @for (module of facade.modules; track module.id; let index = $index) {
+            <article class="path-stop" [class.path-done]="facade.moduleStatus(module) === 'done'" [class.path-locked]="facade.moduleStatus(module) === 'locked'" [class.path-current]="facade.moduleStatus(module) === 'open'">
+              <div class="path-track"><span class="path-line"></span><span class="path-node" [style.background]="facade.moduleStatus(module) === 'locked' ? '#d8deea' : module.color" [style.color]="facade.moduleStatus(module) === 'locked' ? '#7b8798' : '#fff'">{{ facade.moduleStatus(module) === 'done' ? '✓' : facade.moduleStatus(module) === 'locked' ? '🔒' : module.icon }}</span></div>
+              <div class="path-card">
+                <div class="path-card-copy"><span class="path-unit">UNIDADE {{ index + 1 }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p><div class="path-meta">{{ module.time }} <span>•</span> {{ module.stages.length }} etapas + desafio</div></div>
+                <button class="path-button" [disabled]="facade.moduleStatus(module) === 'locked'" (click)="facade.openModule(module.id)">{{ facade.moduleStatus(module) === 'done' ? 'REVISAR' : facade.moduleStatus(module) === 'locked' ? 'BLOQUEADO' : 'COMEÇAR' }}</button>
               </div>
             </article>
           }
