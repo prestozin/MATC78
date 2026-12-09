@@ -1,175 +1,66 @@
 <div class="app-shell">
-  <aside class="sidebar" [class.open]="facade.sidebarOpen()">
-    <a class="brand" href="#" aria-label="Trilha, início" (click)="$event.preventDefault(); facade.navigate('home')">
-      <span class="brand-mark"><span></span><span></span><span></span></span>
-      <span>trilha<span class="brand-dot">.</span></span>
-    </a>
-    <div class="sidebar-label">APRENDIZADO</div>
-    <nav class="main-nav" aria-label="Navegação principal">
-      <button class="nav-item" [class.active]="facade.currentView() === 'home'" (click)="facade.navigate('home')"><span class="nav-icon">⌂</span> Início</button>
-      <button class="nav-item" [class.active]="facade.currentView() === 'journey'" (click)="facade.navigate('journey')"><span class="nav-icon">◎</span> Minha jornada</button>
-      <button class="nav-item" [class.active]="facade.currentView() === 'achievements'" (click)="facade.navigate('achievements')"><span class="nav-icon">✧</span> Conquistas</button>
+  <header class="topbar">
+    <a class="brand" href="#" (click)="$event.preventDefault(); facade.navigate('home')"><span class="brand-mark">✦</span><span>trilha<span class="brand-dot">.</span></span></a>
+    <nav class="top-nav" aria-label="Navegação principal">
+      <button [class.active]="facade.currentView() === 'home' || facade.currentView() === 'lesson'" (click)="facade.navigate('home')">Aprender</button>
+      <button [class.active]="facade.currentView() === 'journey'" (click)="facade.navigate('journey')">Jornada</button>
+      <button [class.active]="facade.currentView() === 'achievements'" (click)="facade.navigate('achievements')">Conquistas</button>
     </nav>
-    <div class="sidebar-bottom">
-      <div class="help-card">
-        <div class="help-spark">✦</div>
-        <strong>Aprender é uma aventura!</strong>
-        <p>Um passo de cada vez, no seu ritmo.</p>
-      </div>
-      <div class="profile">
-        <div class="avatar">A</div>
-        <div><strong>Aprendiz</strong><span>Explorador(a)</span></div>
-        <span class="profile-menu">•••</span>
-      </div>
+    <div class="top-actions">
+      <div class="streak"><span>🔥</span><strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div>
+      <div class="theme-switch" aria-label="Tema"><button [class.active]="facade.theme() === 'light'" (click)="facade.toggleTheme('light')" aria-label="Tema claro">☀</button><button [class.active]="facade.theme() === 'dark'" (click)="facade.toggleTheme('dark')" aria-label="Tema escuro">☾</button></div>
+      <div class="avatar">A</div>
     </div>
-  </aside>
+  </header>
 
-  <main class="main-content">
-    <header class="topbar">
-      <button class="mobile-menu" aria-label="Abrir menu" (click)="facade.toggleSidebar()">☰</button>
-      <div class="breadcrumb">Espaço de aprendizagem <span>/</span> <strong>{{ facade.currentView() === 'home' ? 'Início' : facade.currentView() === 'journey' ? 'Minha jornada' : facade.currentView() === 'achievements' ? 'Conquistas' : 'Módulo' }}</strong></div>
-      <div class="top-actions">
-        <div class="theme-switch" role="group" aria-label="Tema da interface">
-          <button type="button" class="theme-choice" [class.active]="facade.theme() === 'light'" [attr.aria-pressed]="facade.theme() === 'light'" (click)="facade.toggleTheme('light')">☀ Claro</button>
-          <button type="button" class="theme-choice" [class.active]="facade.theme() === 'dark'" [attr.aria-pressed]="facade.theme() === 'dark'" (click)="facade.toggleTheme('dark')">☾ Escuro</button>
+  @if (facade.currentView() === 'home' || facade.currentView() === 'journey') {
+    <main class="dashboard">
+      <section class="learning-column">
+        <div class="welcome-card">
+          <div><span class="eyebrow">SUA AVENTURA DE APRENDIZAGEM</span><h1>Vamos aprender<br><em>brincando?</em></h1><p>Explore a lógica, descubra novas ideias e construa um mundo com mais respeito.</p><button class="primary-button" (click)="facade.continueLearning()">CONTINUAR APRENDENDO <span>→</span></button></div>
+          <div class="mascot" aria-label="Mascote da Trilha"><div class="mascot-spark">✦</div><div class="mascot-face"><i></i><i></i><b></b></div><div class="mascot-feet"></div></div>
         </div>
-        <div class="streak"><span>✦</span> <strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div>
-        <button class="avatar small-avatar" aria-label="Perfil">A</button>
-      </div>
-    </header>
-
-    @if (facade.currentView() === 'home') {
-      <section class="view active">
-        <div class="welcome-row">
-          <div>
-            <div class="eyebrow"><span class="eyebrow-line"></span> SUA JORNADA COMEÇA AQUI</div>
-            <h1>Olá, aprendiz! <span class="wave">✳</span><br>Vamos descobrir coisas <em>incríveis?</em></h1>
-            <p class="welcome-copy">Aprenda lógica de programação enquanto explora a diversidade, a história e o respeito. Cada descoberta é uma nova conquista.</p>
-            <button class="primary-button" (click)="facade.continueLearning()">Continuar aprendendo <span>→</span></button>
-          </div>
-          <div class="hero-art" aria-label="Ilustração abstrata de formas coloridas e estrelas">
-            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-            <div class="hero-sun">✦</div><div class="hero-shape shape-one"></div><div class="hero-shape shape-two"></div><div class="hero-shape shape-three"></div>
-            <div class="hero-star star-one">✳</div><div class="hero-star star-two">✦</div><div class="hero-star star-three">✧</div>
-            <div class="hero-note">IDEIAS<br>QUE TRANSFORMAM</div>
-          </div>
-        </div>
-
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-icon purple">✧</div><div><span>Seu progresso</span><strong>{{ facade.progressPercent() }}%</strong></div><div class="mini-progress"><i [style.width.%]="facade.progressPercent()"></i></div></article>
-          <article class="stat-card"><div class="stat-icon yellow">★</div><div><span>Estrelas conquistadas</span><strong>{{ facade.progress().stars }}</strong></div><small class="stat-foot">Continue explorando!</small></article>
-          <article class="stat-card"><div class="stat-icon mint">▣</div><div><span>Módulos concluídos</span><strong>{{ facade.completedCount() }} <small>/ 5</small></strong></div><small class="stat-foot">Sua jornada está só começando</small></article>
-        </div>
-
-        <div class="section-heading"><div><div class="eyebrow">TRILHA DE APRENDIZAGEM</div><h2>Suas próximas descobertas</h2></div><button class="text-button" (click)="facade.navigate('journey')">Ver jornada completa <span>→</span></button></div>
-        <div class="path-heading">
-          <div><span class="path-kicker">SUA TRILHA</span><h2>Vamos aprender brincando!</h2><p>Complete uma unidade para desbloquear a próxima.</p></div>
-          <div class="path-total"><strong>{{ facade.completedCount() }}/5</strong><span>unidades</span></div>
-        </div>
-        <div class="learning-path">
+        <div class="path-title"><div><span class="eyebrow">SEU CAMINHO</span><h2>{{ facade.currentView() === 'journey' ? 'Sua jornada completa' : 'Continue sua trilha' }}</h2><p>Conclua uma unidade para desbloquear a próxima.</p></div><div class="progress-ring"><strong>{{ facade.completedCount() }}/5</strong><small>unidades</small></div></div>
+        <div class="unit-map">
           @for (module of facade.modules; track module.id; let index = $index) {
-            <article class="path-stop" [class.path-done]="facade.moduleStatus(module) === 'done'" [class.path-locked]="facade.moduleStatus(module) === 'locked'" [class.path-current]="facade.moduleStatus(module) === 'open'">
-              <div class="path-track"><span class="path-line"></span><span class="path-node" [style.background]="facade.moduleStatus(module) === 'locked' ? '#d8deea' : module.color" [style.color]="facade.moduleStatus(module) === 'locked' ? '#7b8798' : '#fff'">{{ facade.moduleStatus(module) === 'done' ? '✓' : facade.moduleStatus(module) === 'locked' ? '🔒' : module.icon }}</span></div>
-              <div class="path-card">
-                <div class="path-card-copy"><span class="path-unit">UNIDADE {{ index + 1 }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p><div class="path-meta">{{ module.time }} <span>•</span> {{ module.stages.length }} etapas + desafio</div></div>
-                <button class="path-button" [disabled]="facade.moduleStatus(module) === 'locked'" (click)="facade.openModule(module.id)">{{ facade.moduleStatus(module) === 'done' ? 'REVISAR' : facade.moduleStatus(module) === 'locked' ? 'BLOQUEADO' : 'COMEÇAR' }}</button>
+            <article class="unit-row" [class.done]="facade.moduleStatus(module) === 'done'" [class.locked]="facade.moduleStatus(module) === 'locked'" [class.current]="facade.moduleStatus(module) === 'open'">
+              <div class="unit-marker"><span>{{ facade.moduleStatus(module) === 'done' ? '✓' : facade.moduleStatus(module) === 'locked' ? '🔒' : module.icon }}</span></div>
+              <div class="unit-card">
+                <div class="unit-info"><span class="unit-label">UNIDADE {{ index + 1 }} <b>•</b> {{ module.time }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p><div class="unit-stars"><span>★</span><span>★</span><span>★</span><small>{{ module.stages.length }} lições + desafio</small></div></div>
+                <button class="unit-button" [disabled]="facade.moduleStatus(module) === 'locked'" (click)="facade.openModule(module.id)">{{ facade.moduleStatus(module) === 'done' ? 'REVISAR' : facade.moduleStatus(module) === 'locked' ? 'BLOQUEADO' : 'COMEÇAR' }}</button>
               </div>
             </article>
           }
         </div>
-        <div class="bottom-banner"><div class="banner-icon">✳</div><div><strong>Todo mundo tem algo incrível para ensinar.</strong><p>Respeitar as diferenças é o primeiro passo para construir um mundo melhor.</p></div><span class="banner-decoration">✦</span></div>
       </section>
-    }
+      <aside class="right-rail">
+        <article class="side-card daily-card"><span class="side-icon">🎯</span><h3>Meta diária</h3><p>Um pouquinho por dia faz toda a diferença!</p><div class="goal-track"><i [style.width.%]="facade.progressPercent()"></i></div><strong>{{ facade.progressPercent() }}% <small>da jornada concluída</small></strong></article>
+        <article class="side-card star-card"><span class="side-icon">⭐</span><h3>Suas estrelas</h3><strong class="big-number">{{ facade.progress().stars }}</strong><p>Continue aprendendo para ganhar mais!</p></article>
+        <article class="side-card encouragement"><div class="mini-mascot">✦</div><h3>Você consegue!</h3><p>Cada tentativa é uma oportunidade de aprender algo novo.</p></article>
+      </aside>
+    </main>
+  }
 
-    @if (facade.currentView() === 'journey') {
-      <section class="view active">
-        <div class="page-intro"><div class="eyebrow">SEU CAMINHO</div><h1>Minha jornada</h1><p>Cinco módulos para aprender, praticar e transformar ideias em atitudes.</p></div>
-        <div class="journey-list">
-          @for (module of facade.modules; track module.id) {
-            <article class="journey-row">
-              <div class="journey-symbol" [style.background]="module.tone" [style.color]="module.color">{{ module.icon }}</div>
-              <div><h3>0{{ module.id }}. {{ module.title }}</h3><p>{{ module.description }}</p></div>
-              <span class="journey-status">{{ facade.moduleStatus(module) === 'done' ? 'Concluído' : facade.moduleStatus(module) === 'open' ? 'Disponível' : 'Conclua o módulo anterior' }}</span>
-            </article>
-          }
-        </div>
-      </section>
-    }
+  @if (facade.currentView() === 'achievements') {
+    <main class="simple-page"><span class="eyebrow">CADA PASSO CONTA</span><h1>Suas conquistas 🏆</h1><p class="page-lead">Veja tudo o que você já conquistou nessa aventura.</p><div class="achievement-summary"><span>⭐</span><div><small>TOTAL DE ESTRELAS</small><strong>{{ facade.progress().stars }}</strong></div></div><h2 class="section-title">Emblemas</h2><div class="badge-grid">@for (badge of facade.achievements(); track badge.title) {<article class="badge-card" [class.unearned]="!badge.earned"><div>{{ badge.icon }}</div><strong>{{ badge.title }}</strong><p>{{ badge.description }}</p></article>}</div></main>
+  }
 
-    @if (facade.currentView() === 'achievements') {
-      <section class="view active">
-        <div class="page-intro"><div class="eyebrow">CADA PASSO CONTA</div><h1>Minhas conquistas</h1><p>Veja as estrelas e os emblemas que você ganhou ao longo da jornada.</p></div>
-        <div class="achievement-summary"><div class="big-star">★</div><div><span>TOTAL DE ESTRELAS</span><strong>{{ facade.progress().stars }}</strong><p>Estrelas são conquistadas ao concluir os desafios.</p></div></div>
-        <h2 class="subheading">Emblemas</h2>
-        <div class="badge-grid">
-          @for (badge of facade.achievements(); track badge.title) {
-            <article class="badge-card" [class.unearned]="!badge.earned"><div class="badge-medal">{{ badge.icon }}</div><strong>{{ badge.title }}</strong><p>{{ badge.description }}</p></article>
-          }
-        </div>
-      </section>
-    }
-
-    @if (facade.currentView() === 'lesson') {
-      <section class="view active lesson-view">
-        <button class="back-link" (click)="facade.navigate('home')">← Voltar à trilha</button>
-        <div class="lesson-header">
-          <div class="eyebrow">{{ facade.currentModule().tag }}</div><h1>{{ facade.currentModule().title }}</h1><p>{{ facade.currentModule().description }}</p>
-          <div class="lesson-meta"><span>◷ {{ facade.currentModule().time }}</span><span>•</span><span>{{ facade.currentModule().stages.length }} etapas + desafio final</span></div>
-        </div>
-        <div class="stage-nav">
-          @for (stage of facade.currentModule().stages; track stage.title; let index = $index) {
-            <button class="stage-pill" [class.active]="facade.currentStage() === index" [class.done]="facade.currentStage() > index" (click)="facade.setStage(index)">{{ index + 1 }}. {{ stage.title }}</button>
-          }
-          <button class="stage-pill" [class.active]="facade.isQuizStage()" (click)="facade.setStage('quiz')">★ Desafio final</button>
-        </div>
-
-        @if (!facade.isQuizStage()) {
-          <article class="lesson-body">
-            <h2>{{ facade.currentModule().stages[facade.currentStage()].title }}</h2>
-            <p>{{ facade.currentModule().stages[facade.currentStage()].body }}</p>
-            @if (facade.currentModule().stages[facade.currentStage()].callout) {
-              <div class="lesson-callout">✦ &nbsp;{{ facade.currentModule().stages[facade.currentStage()].callout }}</div>
-            }
-            <p>Pense em como essa ideia aparece no seu dia a dia. Aprender também é observar, conversar e experimentar.</p>
-          </article>
-        } @else {
-          <article class="lesson-body quiz-panel">
-            <div class="eyebrow">DESAFIO FINAL</div><h2>Hora de mostrar o que você descobriu!</h2>
-            <p>Escolha uma alternativa em cada pergunta. O feedback aparece imediatamente. Você precisa acertar pelo menos 75% para concluir o módulo.</p>
-            <div class="quiz-progress"><span>{{ facade.answeredCount() }} de {{ facade.currentModule().quiz.length }} respondidas</span><div><i [style.width.%]="facade.answeredCount() / facade.currentModule().quiz.length * 100"></i></div></div>
-            @for (question of facade.currentModule().quiz; track question.q; let questionIndex = $index) {
-              <div class="quiz-question" [class.answered]="facade.isAnswered(questionIndex)">
-                <div class="question-kicker">PERGUNTA {{ (questionIndex + 1).toString().padStart(2, '0') }}</div><h3>{{ question.q }}</h3>
-                @for (option of question.opts; track option; let optionIndex = $index) {
-                  <button type="button" class="quiz-option" [class.correct]="facade.isAnswered(questionIndex) && optionIndex === question.a" [class.wrong]="facade.isWrong(questionIndex, optionIndex)" [disabled]="facade.isAnswered(questionIndex) || facade.quizSubmitted()" (click)="facade.answerQuestion(questionIndex, optionIndex)">
-                    <span class="option-letter">{{ 'ABC'[optionIndex] }}</span><span>{{ option }}</span><span class="option-result">{{ facade.isAnswered(questionIndex) && optionIndex === question.a ? '✓' : facade.isWrong(questionIndex, optionIndex) ? '✕' : '' }}</span>
-                  </button>
-                }
-                @if (facade.isAnswered(questionIndex)) {
-                  <div class="feedback" [class.good]="facade.quizAnswers()[questionIndex] === question.a" [class.bad]="facade.quizAnswers()[questionIndex] !== question.a" role="status">
-                    <strong>{{ facade.quizAnswers()[questionIndex] === question.a ? 'Resposta correta!' : 'Não foi dessa vez.' }}</strong>{{ question.why }}
-                  </div>
-                }
-              </div>
-            }
-            @if (facade.quizSubmitted()) {
-              <div class="feedback" [class.good]="facade.quizScore() >= 75" [class.bad]="facade.quizScore() < 75">
-                <strong>{{ facade.quizScore() >= 75 ? 'Parabéns! Você conseguiu!' : 'Vamos tentar novamente?' }}</strong>
-                Você acertou {{ facade.quizScore() }}%. {{ facade.quizScore() >= 75 ? 'Você atingiu a pontuação necessária.' : 'Revise as explicações e tente novamente.' }}
-              </div>
-            }
-          </article>
-        }
-
-        <div class="lesson-footer">
-          <button class="secondary-button" [disabled]="facade.currentStage() === 0" (click)="facade.previousStage()">← Anterior</button>
-          <button class="primary-button" (click)="facade.nextStage()">{{ !facade.isQuizStage() ? 'Próxima etapa →' : facade.quizSubmitted() && facade.quizScore() >= 75 ? 'Concluir módulo' : facade.quizSubmitted() ? 'Tentar novamente' : 'Conferir respostas' }}</button>
-        </div>
-      </section>
-    }
-  </main>
+  @if (facade.currentView() === 'lesson') {
+    <main class="lesson-page">
+      <button class="back-link" (click)="facade.navigate('home')">← VOLTAR À TRILHA</button>
+      <div class="lesson-top"><div><span class="eyebrow">{{ facade.currentModule().tag }}</span><h1>{{ facade.currentModule().title }}</h1><p>{{ facade.currentModule().description }}</p></div><div class="lesson-mascot">✦</div></div>
+      <div class="lesson-progress"><div><span>SEU PROGRESSO</span><strong>{{ facade.isQuizStage() ? 'Desafio final' : 'Lição ' + (facade.currentStage() + 1) + ' de ' + facade.currentModule().stages.length }}</strong></div><div class="progress-track"><i [style.width.%]="facade.isQuizStage() ? 100 : (facade.currentStage() + 1) / (facade.currentModule().stages.length + 1) * 100"></i></div></div>
+      <div class="stage-nav">@for (stage of facade.currentModule().stages; track stage.title; let index = $index) {<button class="stage-pill" [class.active]="facade.currentStage() === index" [class.done]="facade.currentStage() > index" (click)="facade.setStage(index)">{{ index + 1 }}</button>}<button class="stage-pill quiz-stage" [class.active]="facade.isQuizStage()" (click)="facade.setStage('quiz')">★</button></div>
+      @if (!facade.isQuizStage()) {
+        <article class="lesson-body"><span class="eyebrow">VAMOS DESCOBRIR</span><h2>{{ facade.currentModule().stages[facade.currentStage()].title }}</h2><p>{{ facade.currentModule().stages[facade.currentStage()].body }}</p>@if (facade.currentModule().stages[facade.currentStage()].callout) {<div class="lesson-callout">💡 {{ facade.currentModule().stages[facade.currentStage()].callout }}</div>}<p>Pense em como essa ideia aparece no seu dia a dia. Aprender também é observar, conversar e experimentar.</p></article>
+      } @else {
+        <article class="lesson-body quiz-panel"><span class="eyebrow">DESAFIO FINAL</span><h2>Hora de testar o que aprendeu!</h2><p>Responda às perguntas. Você precisa acertar pelo menos 75% para desbloquear a próxima unidade.</p><div class="quiz-progress"><span>{{ facade.answeredCount() }} de {{ facade.currentModule().quiz.length }} respondidas</span><div><i [style.width.%]="facade.answeredCount() / facade.currentModule().quiz.length * 100"></i></div></div>
+          @for (question of facade.currentModule().quiz; track question.q; let questionIndex = $index) {<div class="quiz-question"><div class="question-kicker">PERGUNTA {{ questionIndex + 1 }}</div><h3>{{ question.q }}</h3>@for (option of question.opts; track option; let optionIndex = $index) {<button type="button" class="quiz-option" [class.correct]="facade.isAnswered(questionIndex) && optionIndex === question.a" [class.wrong]="facade.isWrong(questionIndex, optionIndex)" [disabled]="facade.isAnswered(questionIndex) || facade.quizSubmitted()" (click)="facade.answerQuestion(questionIndex, optionIndex)"><span class="option-letter">{{ 'ABC'[optionIndex] }}</span><span>{{ option }}</span><span class="option-result">{{ facade.isAnswered(questionIndex) && optionIndex === question.a ? '✓' : facade.isWrong(questionIndex, optionIndex) ? '✕' : '' }}</span></button>}@if (facade.isAnswered(questionIndex)) {<div class="feedback" [class.good]="facade.quizAnswers()[questionIndex] === question.a" [class.bad]="facade.quizAnswers()[questionIndex] !== question.a" role="status"><strong>{{ facade.quizAnswers()[questionIndex] === question.a ? 'Muito bem! Resposta certa.' : 'Quase! Vamos aprender.' }}</strong>{{ question.why }}</div>}}</div>}
+          @if (facade.quizSubmitted()) {<div class="feedback" [class.good]="facade.quizScore() >= 75" [class.bad]="facade.quizScore() < 75"><strong>{{ facade.quizScore() >= 75 ? 'Incrível! Unidade concluída!' : 'Não desista! Tente mais uma vez.' }}</strong>Você acertou {{ facade.quizScore() }}%.</div>}
+        </article>
+      }
+      <div class="lesson-footer"><button class="secondary-button" [disabled]="facade.currentStage() === 0" (click)="facade.previousStage()">← ANTERIOR</button><button class="primary-button" (click)="facade.nextStage()">{{ !facade.isQuizStage() ? 'CONTINUAR →' : facade.quizSubmitted() && facade.quizScore() >= 75 ? 'CONCLUIR UNIDADE' : facade.quizSubmitted() ? 'TENTAR NOVAMENTE' : 'CONFERIR RESPOSTAS' }}</button></div>
+    </main>
+  }
 </div>
-
-@if (facade.toastMessage()) {
-  <div class="toast show" role="status" aria-live="polite">{{ facade.toastMessage() }}</div>
-}
+@if (facade.toastMessage()) {<div class="toast show" role="status" aria-live="polite">{{ facade.toastMessage() }}</div>}
