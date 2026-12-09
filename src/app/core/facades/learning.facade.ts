@@ -18,6 +18,17 @@ export class LearningFacade {
   readonly sidebarOpen = this.state.sidebarOpen;
 
   readonly currentModule = computed(() => MODULES[this.currentModuleId() - 1]);
+  readonly currentLearningModule = computed(() =>
+    MODULES.find(module =>
+      !this.progress().completed.includes(module.id) && module.id <= this.progress().unlocked
+    ) ?? MODULES[MODULES.length - 1]
+  );
+  readonly currentLearningProgress = computed(() => {
+    const module = this.currentLearningModule();
+    if (this.progress().completed.includes(module.id)) return 100;
+    if (this.currentModuleId() !== module.id) return 0;
+    return Math.round((this.currentStage() / (module.stages.length + 1)) * 100);
+  });
   readonly completedCount = computed(() => this.progress().completed.length);
   readonly progressPercent = computed(() => Math.round(this.completedCount() / MODULES.length * 100));
   readonly quizScore = computed(() => {
