@@ -23,7 +23,7 @@ Aplicação educativa para estudantes do Ensino Fundamental. A plataforma combin
 
 A organização segue o padrão utilizado no TaskManager:
 
-\`\`\`
+```
 src/app/
 ├── core/
 │   ├── facades/       # Orquestra os casos de uso e estado da tela
@@ -34,7 +34,7 @@ src/app/
 ├── app.ts             # Componente principal standalone
 ├── app.html
 └── app.scss
-\`\`\`
+```
 
 Fluxo principal: **Component → Facade → Service / State**.
 
@@ -44,18 +44,18 @@ A Facade coordena as ações da interface; o Service encapsula o acesso ao Local
 
 Requisitos: Node.js compatível com Angular 22 e npm.
 
-\`\`\`bash
+```bash
 npm install
 npm start
-\`\`\`
+```
 
 A aplicação estará disponível em http://localhost:4200.
 
 Para gerar a versão de produção:
 
-\`\`\`bash
+```bash
 npm run build
-\`\`\`
+```
 
 ## Privacidade
 
