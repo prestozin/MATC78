@@ -1,0 +1,9 @@
+:host { display: block; min-height: 100vh; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+.stage-nav { flex-wrap: wrap; }
+.module-action:disabled { cursor: not-allowed; }
+.lesson-footer .primary-button { white-space: nowrap; }
+@media (max-width: 720px) {
+  .stage-nav { gap: 7px; }
+  .stage-pill { max-width: 100%; }
+}
