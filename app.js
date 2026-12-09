@@ -52,6 +52,7 @@ let currentModule = 1;
 let currentStage = 0;
 let quizAnswers = {};
 let quizSubmitted = false;
+let theme = localStorage.getItem("trilha-theme") || "light";
 const $ = (s,root=document)=>root.querySelector(s);
 const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
 function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getItem("trilha-progress")||"{}")}}catch{return {...defaultState}}}
@@ -92,15 +93,28 @@ function renderLesson(){
  else {content=renderQuiz(m)}
  $("#lessonContent").innerHTML=`<div class="lesson-header"><div class="eyebrow">${m.tag}</div><h1>${m.title}</h1><p>${m.description}</p><div class="lesson-meta"><span>◷ ${m.time}</span><span>•</span><span>${m.stages.length} etapas + desafio final</span></div></div><div class="stage-nav">${stageTabs}<button class="stage-pill ${isQuiz?"active":""}" data-stage="quiz">★ Desafio final</button></div>${content}<div class="lesson-footer"><button class="secondary-button" id="prevStage" ${currentStage===0?"disabled":""}>← Anterior</button><button class="primary-button" id="nextStage">${isQuiz?(quizSubmitted?"Finalizar":"Conferir respostas"):"Próxima etapa →"}</button></div>`;
  $$("[data-stage]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.stage;currentStage=v==="quiz"?m.stages.length:Number(v);renderLesson()}));
+ $(".quiz-option").forEach(button=>button.addEventListener("click",()=>{
+  const question=Number(button.dataset.question), option=Number(button.dataset.option);
+  if(quizSubmitted || Object.prototype.hasOwnProperty.call(quizAnswers,question)) return;
+  quizAnswers[question]=option;
+  renderLesson();
+}));
  $("#prevStage").addEventListener("click",()=>{currentStage=Math.max(0,currentStage-1);renderLesson()});
  $("#nextStage").addEventListener("click",()=>{if(!isQuiz){currentStage++;renderLesson();return}if(!quizSubmitted){submitQuiz();return}finishModule()});
 }
 function renderQuiz(m){
- return `<article class="lesson-body"><div class="eyebrow">DESAFIO FINAL</div><h2>Hora de mostrar o que você descobriu!</h2><p>Responda às três perguntas. Você precisa acertar pelo menos 75% para concluir o módulo e desbloquear o próximo.</p>${m.quiz.map((q,i)=>`<div class="quiz-question"><h3>${i+1}. ${q.q}</h3>${q.opts.map((o,j)=>`<button class="quiz-option ${quizAnswers[i]===j?"selected":""} ${quizSubmitted&&j===q.a?"correct":quizSubmitted&&quizAnswers[i]===j&&j!==q.a?"wrong":""}" data-question="${i}" data-option="${j}" ${quizSubmitted?"disabled":""}>${String.fromCharCode(65+j)}. ${o}</button>`).join("")}${quizSubmitted?`<div class="feedback ${quizAnswers[i]===q.a?"good":"bad"}">${quizAnswers[i]===q.a?"Muito bem! ":"Quase lá! "}${q.why}</div>`:""}</div>`).join("")}${quizSubmitted?quizScore(m)>=75?`<div class="feedback good"><strong>Você conseguiu!</strong> Acertou ${quizScore(m)}% e atingiu a pontuação necessária.</div>`:`<div class="feedback bad"><strong>Vamos tentar novamente?</strong> Você acertou ${quizScore(m)}%. Precisa de pelo menos 75%. Reveja as explicações e tente mais uma vez.</div>`:""}</article>`;
+ const answered=Object.prototype.hasOwnProperty.bind(quizAnswers);
+ const totalAnswered=Object.keys(quizAnswers).length;
+ return \`<article class="lesson-body quiz-panel"><div class="eyebrow">DESAFIO FINAL</div><h2>Hora de mostrar o que você descobriu!</h2><p>Escolha uma alternativa em cada pergunta. O feedback aparece imediatamente. Você precisa acertar pelo menos 75% para concluir o módulo.</p>
+ <div class="quiz-progress"><span>\${totalAnswered} de \${m.quiz.length} respondidas</span><div><i style="width:\${totalAnswered/m.quiz.length*100}%"></i></div></div>
+ \${m.quiz.map((q,i)=>{const hasAnswer=answered(i),chosen=quizAnswers[i],correct=chosen===q.a;return \`<div class="quiz-question \${hasAnswer?"answered":""}"><div class="question-kicker">PERGUNTA \${String(i+1).padStart(2,"0")}</div><h3>\${q.q}</h3>\${q.opts.map((o,j)=>{const isCorrect=j===q.a,isChosen=hasAnswer&&chosen===j;const resultClass=hasAnswer?(isCorrect?"correct":isChosen?"wrong":""):"";return \`<button type="button" class="quiz-option \${resultClass}" data-question="\${i}" data-option="\${j}" \${hasAnswer||quizSubmitted?"disabled":""}><span class="option-letter">\${String.fromCharCode(65+j)}</span><span>\${o}</span><span class="option-result">\${hasAnswer&&isCorrect?"✓":hasAnswer&&isChosen?"✕":""}</span></button>\`}).join("")}
+ \${hasAnswer?\`<div class="feedback \${correct?"good":"bad"}" role="status"><strong>\${correct?"Resposta correta!":"Não foi dessa vez."}</strong> \${q.why}</div>\`:""}</div>\`}).join("")}
+ \${quizSubmitted?quizScore(m)>=75?\`<div class="feedback good"><strong>Parabéns! Você conseguiu!</strong> Acertou \${quizScore(m)}% e atingiu a pontuação necessária.</div>\`:\`<div class="feedback bad"><strong>Vamos tentar novamente?</strong> Você acertou \${quizScore(m)}%. Precisa de pelo menos 75%. Revise as explicações e tente novamente.</div>\`:""}
+ </article>\`;
 }
 function quizScore(m){return Math.round(m.quiz.filter((q,i)=>quizAnswers[i]===q.a).length/m.quiz.length*100)}
 function submitQuiz(){
- const m=modules[currentModule-1];if(Object.keys(quizAnswers).length!==m.quiz.length){toast("Responda às três perguntas antes de conferir.");return}
+ const m=modules[currentModule-1];if(Object.keys(quizAnswers).length!==m.quiz.length){toast("Responda a todas as perguntas antes de conferir.");return}
  quizSubmitted=true;renderLesson();
 }
 function finishModule(){
@@ -109,10 +123,23 @@ function finishModule(){
  if(!state.completed.includes(m.id)){state.completed.push(m.id);state.stars+=3;state.unlocked=Math.min(5,Math.max(state.unlocked,m.id+1));saveState();toast("Módulo concluído! +3 estrelas conquistadas.");}
  renderModules();renderJourney();renderBadges();showView("home");
 }
+function applyTheme(nextTheme){
+ theme=nextTheme==="dark"?"dark":"light";
+ document.body.dataset.theme=theme;
+ localStorage.setItem("trilha-theme",theme);
+ document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="dark"?"#111827":"#f7f8fc");
+ $( "[data-theme-choice]" ).forEach(button=>{
+  const active=button.dataset.themeChoice===theme;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
+}
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
 $$(".nav-item").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.view;showView(v);if(v==="journey")renderJourney();if(v==="achievements")renderBadges()}));
 $$("[data-go]").forEach(b=>b.addEventListener("click",()=>{showView(b.dataset.go);renderJourney()}));
 $("#continueButton").addEventListener("click",()=>{const next=modules.find(m=>!state.completed.includes(m.id)&&m.id<=state.unlocked);if(next)openModule(next.id);else showView("journey")});
 $("#backToHome").addEventListener("click",()=>showView("home"));
 $("#mobileMenu").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+$( "[data-theme-choice]" ).forEach(button=>button.addEventListener("click",()=>applyTheme(button.dataset.themeChoice)));
+applyTheme(theme);
 renderStats();renderModules();renderJourney();renderBadges();
