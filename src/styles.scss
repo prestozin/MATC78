@@ -56,3 +56,156 @@ body[data-theme="dark"] .mini-progress{background:#334158}body[data-theme="dark"
 body[data-theme="dark"] .profile div:nth-child(2) span{color:#9baac0}body[data-theme="dark"] .locked{background:#192335}
 body[data-theme="dark"] .locked .module-action{background:#29364b;color:#8795aa}
 @media(prefers-reduced-motion:reduce){body,*{transition:none!important}}
+
+
+/* Redesign de usabilidade: hierarquia visual, leitura confortável e ações claras */
+:root {
+  --ink: #18243a;
+  --muted: #5f6d82;
+  --paper: #f5f7fb;
+  --surface: #ffffff;
+  --surface-soft: #f8f9fc;
+  --line: #e1e6ef;
+  --purple: #6252c7;
+  --purple-dark: #4f40ad;
+  --shadow: 0 8px 24px rgba(25, 39, 66, .06);
+}
+body { font-size: 16px; line-height: 1.55; }
+.main-content { max-width: 1480px; padding: 0 5% 64px; }
+.sidebar { width: 258px; padding: 30px 22px 22px; }
+.main-content { margin-left: 258px; }
+.brand { font-size: 29px; padding-bottom: 48px; }
+.sidebar-label, .eyebrow { font-size: 12px; letter-spacing: 1.1px; }
+.nav-item { min-height: 48px; padding: 12px 14px; font-size: 15px; border-radius: 11px; }
+.nav-icon { font-size: 21px; }
+.help-card { padding: 19px; }
+.help-card strong { font-size: 14px; }
+.help-card p { font-size: 13px; }
+.profile strong { font-size: 14px; }
+.profile div:nth-child(2) span { font-size: 12px; }
+.topbar { height: 82px; margin-bottom: 34px; }
+.breadcrumb { font-size: 14px; }
+.top-actions { gap: 18px; }
+.theme-choice { padding: 9px 12px; font-size: 12px; }
+.streak { font-size: 14px; }
+.streak small { font-size: 12px; }
+.welcome-row { display: block; min-height: 0; padding: 36px 40px; border-radius: 22px; background: linear-gradient(115deg, #eeebff 0%, #f8f7ff 75%); border: 1px solid #e5e0ff; }
+.welcome-row > div:first-child { max-width: 720px; }
+.welcome-row h1, .page-intro h1 { font-size: clamp(36px, 4vw, 52px); line-height: 1.12; letter-spacing: -1.7px; margin: 15px 0; }
+.welcome-copy, .page-intro p { max-width: 650px; font-size: 17px; line-height: 1.65; color: #59677e; }
+.hero-art { display: none; }
+.primary-button { min-height: 50px; padding: 14px 22px; border-radius: 11px; font-size: 15px; }
+.primary-button span { font-size: 19px; }
+.stats-grid { gap: 18px; margin: 24px 0 48px; }
+.stat-card { min-height: 124px; padding: 21px; grid-template-columns: 48px 1fr; column-gap: 14px; border-radius: 16px; box-shadow: 0 2px 8px rgba(25,39,66,.025); }
+.stat-icon { width: 46px; height: 46px; font-size: 22px; }
+.stat-card span { font-size: 13px; color: var(--muted); }
+.stat-card strong { font-size: 29px; }
+.stat-card strong small { font-size: 15px; }
+.stat-foot { font-size: 12px; }
+.section-heading { margin-bottom: 20px; align-items: center; }
+.section-heading h2, .subheading { font-size: 26px; letter-spacing: -.6px; }
+.text-button, .back-link { font-size: 14px; }
+.module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.module-card { min-height: 245px; padding: 23px; border-radius: 17px; box-shadow: 0 2px 8px rgba(25,39,66,.025); }
+.module-number { font-size: 12px; }
+.module-illustration { width: 48px; height: 48px; font-size: 23px; border-radius: 14px; }
+.module-card h3 { font-size: 20px; line-height: 1.3; margin: 17px 0 8px; }
+.module-card p { font-size: 14px; line-height: 1.65; color: var(--muted); }
+.module-progress { font-size: 12px; font-weight: 600; }
+.module-action { padding: 11px 14px; font-size: 13px; border-radius: 9px; }
+.bottom-banner { padding: 20px 24px; border-radius: 15px; }
+.bottom-banner strong { font-size: 15px; }
+.bottom-banner p { font-size: 13px; }
+.page-intro { padding: 12px 0 28px; }
+.journey-list { max-width: 980px; gap: 14px; }
+.journey-row { grid-template-columns: 60px 1fr auto; padding: 21px; border-radius: 15px; }
+.journey-symbol { width: 54px; height: 54px; font-size: 24px; }
+.journey-row h3 { font-size: 17px; }
+.journey-row p { font-size: 14px; line-height: 1.5; }
+.journey-status { font-size: 13px; font-weight: 600; }
+.achievement-summary { padding: 28px; border-radius: 18px; }
+.achievement-summary span { font-size: 11px; }
+.achievement-summary strong { font-size: 38px; }
+.achievement-summary p { font-size: 14px; }
+.badge-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.badge-card { padding: 22px 16px; border-radius: 15px; }
+.badge-medal { width: 58px; height: 58px; font-size: 26px; }
+.badge-card strong { font-size: 14px; }
+.badge-card p { font-size: 13px; line-height: 1.55; }
+.lesson-view { max-width: 980px; }
+.back-link { margin-bottom: 20px; }
+.lesson-header { padding: 34px 38px; border-radius: 19px; }
+.lesson-header h1 { font-size: 36px; line-height: 1.2; }
+.lesson-header p { font-size: 16px; }
+.lesson-meta { font-size: 13px; }
+.stage-nav { gap: 10px; margin-bottom: 20px; }
+.stage-pill { padding: 11px 16px; font-size: 13px; border-radius: 10px; }
+.lesson-body { padding: 34px; border-radius: 17px; }
+.lesson-body h2 { font-size: 25px; line-height: 1.35; }
+.lesson-body p { font-size: 17px; line-height: 1.8; }
+.lesson-callout { padding: 19px; font-size: 15px; }
+.quiz-panel { padding: 32px; }
+.quiz-panel > p { font-size: 15px; }
+.quiz-progress { font-size: 13px; }
+.quiz-question { padding: 24px 0; }
+.question-kicker { font-size: 11px; }
+.quiz-question h3 { font-size: 19px; line-height: 1.45; }
+.quiz-option { min-height: 58px; padding: 13px 16px; font-size: 15px; border-radius: 11px; }
+.option-letter { width: 30px; height: 30px; flex-basis: 30px; font-size: 12px; }
+.feedback { padding: 17px 19px; font-size: 14px; }
+.lesson-footer { margin-top: 25px; }
+.secondary-button { min-height: 48px; padding: 12px 18px; font-size: 14px; border-radius: 10px; }
+.toast { font-size: 14px; padding: 14px 20px; }
+
+body[data-theme="dark"] .welcome-row { background: linear-gradient(115deg, #292641, #22283b); border-color: #49416f; }
+body[data-theme="dark"] .welcome-copy { color: #c0bdd4; }
+body[data-theme="dark"] .module-card p, body[data-theme="dark"] .journey-row p, body[data-theme="dark"] .lesson-body p { color: var(--muted); }
+body[data-theme="dark"] .stat-card span { color: var(--muted); }
+body[data-theme="dark"] .module-action { background: #383264; color: #e2dcff; }
+body[data-theme="dark"] .bottom-banner { border: 1px solid #315e4e; }
+
+@media (max-width: 1050px) {
+  .sidebar { width: 225px; }
+  .main-content { margin-left: 225px; padding-left: 4%; padding-right: 4%; }
+  .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .stat-card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 720px) {
+  .sidebar { width: 275px; }
+  .main-content { margin-left: 0; padding: 0 18px 38px; }
+  .topbar { height: 68px; margin-bottom: 22px; }
+  .breadcrumb { font-size: 11px; }
+  .top-actions { gap: 8px; }
+  .theme-choice { padding: 7px 8px; font-size: 10px; }
+  .welcome-row { padding: 26px 22px; border-radius: 17px; }
+  .welcome-row h1, .page-intro h1 { font-size: 36px; }
+  .welcome-copy, .page-intro p { font-size: 15px; }
+  .stats-grid { grid-template-columns: 1fr; gap: 10px; margin: 18px 0 35px; }
+  .stat-card, .stat-card:last-child { grid-column: auto; min-height: 92px; }
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .section-heading h2, .subheading { font-size: 23px; }
+  .module-grid { grid-template-columns: 1fr; gap: 12px; }
+  .module-card { min-height: 220px; padding: 20px; }
+  .module-card h3 { font-size: 19px; }
+  .module-card p { font-size: 14px; }
+  .journey-row { grid-template-columns: 48px 1fr; padding: 16px; }
+  .journey-symbol { width: 44px; height: 44px; }
+  .journey-row h3 { font-size: 15px; }
+  .journey-row p { font-size: 13px; }
+  .journey-status { grid-column: 2; }
+  .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lesson-header { padding: 24px 21px; }
+  .lesson-header h1 { font-size: 29px; }
+  .lesson-header p { font-size: 14px; }
+  .stage-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage-pill { white-space: normal; min-height: 43px; font-size: 12px; }
+  .lesson-body, .quiz-panel { padding: 22px 18px; }
+  .lesson-body h2 { font-size: 21px; }
+  .lesson-body p { font-size: 15px; }
+  .quiz-question h3 { font-size: 17px; }
+  .quiz-option { font-size: 14px; }
+  .lesson-footer { gap: 10px; }
+  .lesson-footer .primary-button { padding: 12px 14px; font-size: 13px; }
+}
