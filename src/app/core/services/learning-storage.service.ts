@@ -22,7 +22,7 @@ export class LearningStorageService {
         completed: Array.isArray(parsed.completed) ? parsed.completed : [],
         stars: Number(parsed.stars) || 0,
         answers: parsed.answers ?? {},
-        unlocked: Math.min(5, Math.max(1, Number(parsed.unlocked) || 1))
+        unlocked: Math.max(1, Number(parsed.unlocked) || 1)
       };
     } catch {
       return { ...DEFAULT_PROGRESS };
