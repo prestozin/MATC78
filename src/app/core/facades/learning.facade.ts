@@ -1,12 +1,15 @@
 import { computed, effect, Injectable } from '@angular/core';
-import { MODULES } from '../../data/modules.data';
 import { Achievement, LearningModule, ModuleStatus, Theme, ViewName } from '../../models/learning.models';
 import { LearningState } from '../state/learning.state';
 import { LearningStorageService } from '../services/learning-storage.service';
+import { LearningContentService } from '../services/learning-content.service';
 
 @Injectable({ providedIn: 'root' })
 export class LearningFacade {
-  readonly modules = MODULES;
+  readonly modules = this.content.modules;
+
+  get allModules(): LearningModule[] { return this.modules(); }
+  get studentModules(): LearningModule[] { return this.modules().filter(module => module.published !== false); }
   readonly progress = this.state.progress;
   readonly theme = this.state.theme;
   readonly currentView = this.state.currentView;
@@ -17,11 +20,11 @@ export class LearningFacade {
   readonly toastMessage = this.state.toastMessage;
   readonly sidebarOpen = this.state.sidebarOpen;
 
-  readonly currentModule = computed(() => MODULES[this.currentModuleId() - 1]);
+  readonly currentModule = computed(() => this.studentModules.find(module => module.id === this.currentModuleId()) ?? this.studentModules[0]);
   readonly currentLearningModule = computed(() =>
-    MODULES.find(module =>
+    this.studentModules.find(module =>
       !this.progress().completed.includes(module.id) && module.id <= this.progress().unlocked
-    ) ?? MODULES[MODULES.length - 1]
+    ) ?? this.studentModules[this.studentModules.length - 1]
   );
   readonly currentLearningProgress = computed(() => {
     const module = this.currentLearningModule();
@@ -30,7 +33,7 @@ export class LearningFacade {
     return Math.round((this.currentStage() / (module.stages.length + 1)) * 100);
   });
   readonly completedCount = computed(() => this.progress().completed.length);
-  readonly progressPercent = computed(() => Math.round(this.completedCount() / MODULES.length * 100));
+  readonly progressPercent = computed(() => Math.round(this.completedCount() / Math.max(1, this.studentModules.length) * 100));
   readonly quizScore = computed(() => {
     const module = this.currentModule();
     const answers = this.quizAnswers();
@@ -43,14 +46,15 @@ export class LearningFacade {
     { icon: '✺', title: 'Primeira descoberta', description: 'Conclua seu primeiro módulo', earned: this.completedCount() >= 1 },
     { icon: '♡', title: 'Parceiro do respeito', description: 'Conclua o módulo sobre convivência', earned: this.progress().completed.includes(2) },
     { icon: '⌘', title: 'Pensamento lógico', description: 'Conclua o módulo de lógica', earned: this.progress().completed.includes(3) },
-    { icon: '✦', title: 'Agente de transformação', description: 'Conclua todos os módulos', earned: this.completedCount() === MODULES.length }
+    { icon: '✦', title: 'Agente de transformação', description: 'Conclua todos os módulos', earned: this.completedCount() === this.studentModules.length }
   ]);
 
   private toastTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(
     private readonly state: LearningState,
-    private readonly storage: LearningStorageService
+    private readonly storage: LearningStorageService,
+    private readonly content: LearningContentService
   ) {
     this.state.progress.set(this.storage.loadProgress());
     this.state.theme.set(this.storage.loadTheme());
@@ -71,7 +75,7 @@ export class LearningFacade {
   }
 
   continueLearning(): void {
-    const next = MODULES.find(module =>
+    const next = this.studentModules.find(module =>
       !this.progress().completed.includes(module.id) && module.id <= this.progress().unlocked
     );
     if (next) this.openModule(next.id);
@@ -79,7 +83,8 @@ export class LearningFacade {
   }
 
   openModule(moduleId: number): void {
-    if (moduleId > this.progress().unlocked && !this.progress().completed.includes(moduleId)) return;
+    const module = this.studentModules.find(item => item.id === moduleId);
+    if (!module || (moduleId > this.progress().unlocked && !this.progress().completed.includes(moduleId))) return;
     this.state.currentModuleId.set(moduleId);
     this.state.currentStage.set(0);
     this.state.quizAnswers.set({});
@@ -141,12 +146,22 @@ export class LearningFacade {
         ...progress,
         completed: [...progress.completed, module.id],
         stars: progress.stars + 3,
-        unlocked: Math.min(MODULES.length, Math.max(progress.unlocked, module.id + 1))
+        unlocked: Math.min(Math.max(...this.studentModules.map(item => item.id)), Math.max(progress.unlocked, module.id + 1))
       });
       this.showToast('Módulo concluído! +3 estrelas conquistadas.');
     }
 
     this.navigate('home');
+  }
+
+  saveModule(module: LearningModule): void {
+    this.content.upsert({ ...module, published: module.published ?? false });
+    this.showToast(module.published === false ? 'Módulo salvo como rascunho.' : 'Conteúdo publicado para os estudantes.');
+  }
+
+  deleteModule(moduleId: number): void {
+    this.content.remove(moduleId);
+    this.showToast('Módulo removido.');
   }
 
   toggleTheme(theme: Theme): void {
@@ -162,6 +177,7 @@ export class LearningFacade {
   }
 
   moduleStatus(module: LearningModule): ModuleStatus {
+    if (module.published === false) return 'locked';
     if (this.progress().completed.includes(module.id)) return 'done';
     return module.id <= this.progress().unlocked ? 'open' : 'locked';
   }
