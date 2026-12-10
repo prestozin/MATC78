@@ -307,3 +307,79 @@ body[data-theme='dark'] .unit-info p,body[data-theme='dark'] .teacher-heading p,
 body[data-theme='dark'] .unit-row.locked .unit-card{background:#1b2832}
 body[data-theme='dark'] .teacher-module-meta span{background:#263541;color:#c1cdd2}
 body[data-theme='dark'] .teacher-module-copy small{color:#aab8c0}
+
+
+/* Restore the original, more compact scale in the student experience only. */
+.app-shell:not(.teacher-mode) .topbar{height:76px;padding:0 max(5vw,24px);gap:50px}
+.app-shell:not(.teacher-mode) .top-nav{gap:10px}
+.app-shell:not(.teacher-mode) .top-nav button{padding:0 18px;font-size:14px}
+.app-shell:not(.teacher-mode) .role-switch{font-size:12px;padding:8px 12px}
+.app-shell:not(.teacher-mode) .dashboard{max-width:1120px;grid-template-columns:minmax(0,760px) 270px;gap:36px}
+.app-shell:not(.teacher-mode) .welcome-card{min-height:245px;padding:30px 38px}
+.app-shell:not(.teacher-mode) .welcome-card p,.app-shell:not(.teacher-mode) .journey-overview>p,.app-shell:not(.teacher-mode) .page-lead,.app-shell:not(.teacher-mode) .lesson-top p{font-size:15px;line-height:1.5}
+.app-shell:not(.teacher-mode) .eyebrow{font-size:11px}
+.app-shell:not(.teacher-mode) .path-title h2{font-size:25px}
+.app-shell:not(.teacher-mode) .path-title p{font-size:13px}
+.app-shell:not(.teacher-mode) .unit-row{grid-template-columns:80px minmax(0,1fr);gap:15px;min-height:150px}
+.app-shell:not(.teacher-mode) .unit-marker span{width:66px;height:66px;font-size:25px}
+.app-shell:not(.teacher-mode) .unit-card{padding:18px 20px;min-height:126px}
+.app-shell:not(.teacher-mode) .unit-label{font-size:10px}
+.app-shell:not(.teacher-mode) .unit-info h3{font-size:18px;line-height:1.25}
+.app-shell:not(.teacher-mode) .unit-info p{font-size:12px;line-height:1.45}
+.app-shell:not(.teacher-mode) .unit-button{font-size:11px;padding:11px 13px}
+.app-shell:not(.teacher-mode) .side-card{padding:21px}
+.app-shell:not(.teacher-mode) .side-card h3{font-size:17px}
+.app-shell:not(.teacher-mode) .side-card p{font-size:12px;line-height:1.55}
+.app-shell:not(.teacher-mode) .simple-page,.app-shell:not(.teacher-mode) .lesson-page{max-width:900px;margin:45px auto;padding:0 24px}
+.app-shell:not(.teacher-mode) .simple-page h1{font-size:38px;line-height:1.18}
+.app-shell:not(.teacher-mode) .section-title{font-size:22px}
+.app-shell:not(.teacher-mode) .badge-card{padding:20px}
+.app-shell:not(.teacher-mode) .badge-card strong{font-size:inherit}
+.app-shell:not(.teacher-mode) .badge-card p{font-size:12px;line-height:1.5}
+.app-shell:not(.teacher-mode) .lesson-page{max-width:800px;margin:35px auto}
+.app-shell:not(.teacher-mode) .lesson-top h1{font-size:30px}
+.app-shell:not(.teacher-mode) .lesson-body h2{font-size:25px}
+.app-shell:not(.teacher-mode) .lesson-body p{font-size:16px;line-height:1.8}
+.app-shell:not(.teacher-mode) .student-extra-section h3{font-size:19px}
+.app-shell:not(.teacher-mode) .student-activity{padding:14px}
+.app-shell:not(.teacher-mode) .student-activity strong{font-size:13px}
+.app-shell:not(.teacher-mode) .student-activity span{font-size:10px}
+.app-shell:not(.teacher-mode) .student-activity p{font-size:12px}
+.app-shell:not(.teacher-mode) .student-resource{padding:12px}
+.app-shell:not(.teacher-mode) .student-resource strong{font-size:12px}
+.app-shell:not(.teacher-mode) .student-resource small{font-size:10px}
+@media(max-width:900px){
+  .app-shell:not(.teacher-mode) .dashboard{grid-template-columns:minmax(0,1fr);max-width:760px}
+}
+@media(max-width:620px){
+  .app-shell:not(.teacher-mode) .topbar{height:65px;min-height:65px;flex-wrap:nowrap;padding:0 14px;gap:12px}
+  .app-shell:not(.teacher-mode) .brand{font-size:22px}
+  .app-shell:not(.teacher-mode) .top-nav{order:initial;width:auto;height:auto;gap:0}
+  .app-shell:not(.teacher-mode) .top-nav button{padding:0 7px;font-size:10px}
+  .app-shell:not(.teacher-mode) .role-switch{font-size:10px;padding:8px}
+  .app-shell:not(.teacher-mode) .dashboard{margin:18px auto;padding:0 14px;gap:18px}
+  .app-shell:not(.teacher-mode) .welcome-card{min-height:0;padding:23px 18px}
+  .app-shell:not(.teacher-mode) .welcome-card h1{font-size:32px}
+  .app-shell:not(.teacher-mode) .welcome-card p{font-size:12px}
+  .app-shell:not(.teacher-mode) .journey-overview{padding:22px 18px}
+  .app-shell:not(.teacher-mode) .journey-overview h1{font-size:25px}
+  .app-shell:not(.teacher-mode) .journey-overview>p{font-size:14px}
+  .app-shell:not(.teacher-mode) .journey-stats{gap:7px}
+  .app-shell:not(.teacher-mode) .journey-stats>div{padding:10px 8px}
+  .app-shell:not(.teacher-mode) .journey-stats strong{font-size:20px}
+  .app-shell:not(.teacher-mode) .journey-stats span{font-size:9px}
+  .app-shell:not(.teacher-mode) .unit-row{grid-template-columns:57px 1fr;gap:8px;min-height:142px}
+  .app-shell:not(.teacher-mode) .unit-marker span{width:55px;height:55px;font-size:19px}
+  .app-shell:not(.teacher-mode) .unit-card{padding:13px;margin-bottom:16px}
+  .app-shell:not(.teacher-mode) .unit-info h3{font-size:15px}
+  .app-shell:not(.teacher-mode) .unit-info p{font-size:11px}
+  .app-shell:not(.teacher-mode) .unit-button{font-size:11px}
+  .app-shell:not(.teacher-mode) .simple-page,.app-shell:not(.teacher-mode) .lesson-page{margin:25px auto;padding:0 14px}
+  .app-shell:not(.teacher-mode) .simple-page h1{font-size:30px}
+  .app-shell:not(.teacher-mode) .lesson-top h1{font-size:24px}
+  .app-shell:not(.teacher-mode) .lesson-top p{font-size:12px}
+  .app-shell:not(.teacher-mode) .lesson-body{padding:20px 16px}
+  .app-shell:not(.teacher-mode) .lesson-body h2{font-size:21px}
+  .app-shell:not(.teacher-mode) .lesson-body p{font-size:14px}
+  .app-shell:not(.teacher-mode) .student-extra-section h3{font-size:19px}
+}
