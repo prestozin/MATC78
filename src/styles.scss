@@ -383,3 +383,36 @@ body[data-theme='dark'] .teacher-module-copy small{color:#aab8c0}
   .app-shell:not(.teacher-mode) .lesson-body p{font-size:14px}
   .app-shell:not(.teacher-mode) .student-extra-section h3{font-size:19px}
 }
+
+
+/* Teacher overview metric cards: keep icon, value and caption in a strict grid. */
+.teacher-metrics article{box-sizing:border-box;grid-template-columns:48px minmax(0,1fr);grid-template-rows:minmax(30px,auto) minmax(28px,auto);align-content:center;align-items:center;column-gap:12px;row-gap:3px;min-width:0}
+.teacher-metrics .metric-icon{grid-column:1;grid-row:1 / 3;align-self:center;justify-self:center;width:42px;height:42px;margin:0;line-height:1}
+.teacher-metrics article strong{grid-column:2;grid-row:1;align-self:end;justify-self:start;margin:0;line-height:1.1;text-align:left}
+.teacher-metrics article small{grid-column:2;grid-row:2;align-self:start;justify-self:start;margin:0;line-height:1.35;text-align:left;white-space:normal}
+.activity-module-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.activity-module-card{margin:0;min-width:0}
+.activity-module-card .teacher-module-copy p{margin-bottom:0}
+.activity-module-card .teacher-card-actions{margin-top:15px}
+.activity-preview-list{display:grid;gap:8px;margin-top:15px;padding-top:14px;border-top:1px solid var(--line)}
+.activity-preview-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.activity-preview-list strong{font-size:13px;line-height:1.4}
+.activity-preview-list small{color:var(--muted);font-size:11px;text-align:right}
+.activity-empty{margin:14px 0 0;padding:12px;font-size:12px}
+.metrics-demo-notice{margin-bottom:18px}
+.metrics-summary{margin-top:18px}
+.metrics-module-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.metrics-module-card{padding:20px;border:2px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+.metrics-module-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+.metrics-module-heading h3{font-size:17px;line-height:1.35;margin:5px 0 0}
+.metrics-module-heading>strong{font-size:23px;white-space:nowrap}
+.metrics-module-heading>strong small{display:block;color:var(--muted);font-size:10px;text-align:right}
+.metrics-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.metrics-counts>div{display:flex;flex-direction:column;gap:4px;padding:11px 9px;background:var(--soft);border-radius:10px;min-width:0}
+.metrics-counts strong{font-size:20px;line-height:1.1}
+.metrics-counts span{font-size:10px;color:var(--muted);line-height:1.3}
+.metrics-progress-label{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:12px}
+.metrics-progress-label strong{font-size:12px}
+@media(max-width:900px){.activity-module-list,.metrics-module-list{grid-template-columns:1fr}}
+@media(max-width:620px){.teacher-metrics article{grid-template-columns:36px minmax(0,1fr);column-gap:8px;padding:12px 9px}.teacher-metrics .metric-icon{width:32px;height:32px;font-size:15px}.teacher-metrics article strong{font-size:22px}.teacher-metrics article small{font-size:10px}.activity-module-list,.metrics-module-list{gap:12px}.metrics-module-card{padding:15px}.metrics-counts{gap:5px}.metrics-counts>div{padding:9px 6px}.metrics-counts strong{font-size:18px}.metrics-counts span{font-size:9px}}
+body[data-theme='dark'] .metrics-counts>div{background:#263541}
