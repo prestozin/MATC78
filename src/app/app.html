@@ -134,12 +134,12 @@
               <div class="editor-section-title"><span>01</span><div><h3>Identificação do módulo</h3><p>Defina a organização curricular e o objetivo do conteúdo.</p></div></div>
               <div class="editor-grid">
                 <label class="editor-field wide">Título do módulo<input name="moduleTitle" [value]="draft.title" (input)="draft.title = $any($event.target).value" placeholder="Ex.: Cultura, memória e identidade" required></label>
-                <label class="editor-field">Ano escolar<select name="moduleGrade" [value]="draft.grade" (change)="draft.grade = $any($event.target).value"><option>1º ano</option><option>2º ano</option><option>3º ano</option><option>4º ano</option><option>5º ano</option></select></label>
-                <label class="editor-field">Eixo temático<select name="moduleAxis" [value]="draft.axis" (change)="draft.axis = $any($event.target).value"><option>Diversidade Cultural</option><option>Lógica de Programação</option></select></label>
+                <label class="editor-field">Ano escolar<select name="moduleGrade" [value]="draft.grade ?? '1º ano'" (change)="draft.grade = $any($event.target).value"><option>1º ano</option><option>2º ano</option><option>3º ano</option><option>4º ano</option><option>5º ano</option></select></label>
+                <label class="editor-field">Eixo temático<select name="moduleAxis" [value]="draft.axis ?? 'Diversidade Cultural'" (change)="draft.axis = $any($event.target).value"><option>Diversidade Cultural</option><option>Lógica de Programação</option></select></label>
                 <label class="editor-field">Identificação curta<input name="moduleTag" [value]="draft.tag" (input)="draft.tag = $any($event.target).value" placeholder="Ex.: IDENTIDADE E DIVERSIDADE"></label>
                 <label class="editor-field">Tempo estimado<input name="moduleTime" [value]="draft.time" (input)="draft.time = $any($event.target).value" placeholder="10 min"></label>
                 <label class="editor-field wide">Descrição<textarea name="moduleDescription" [value]="draft.description" (input)="draft.description = $any($event.target).value" rows="3" placeholder="O que o estudante vai aprender?" required></textarea></label>
-                <label class="editor-check"><input type="checkbox" name="modulePublished" [checked]="draft.published" (change)="draft.published = $any($event.target).checked"> Publicar este módulo na área do estudante</label>
+                <label class="editor-check"><input type="checkbox" name="modulePublished" [checked]="draft.published ?? false" (change)="draft.published = $any($event.target).checked"> Publicar este módulo na área do estudante</label>
               </div>
             </section>
 
@@ -167,7 +167,7 @@
                     }
                     <button type="button" class="add-option-button" [disabled]="question.opts.length >= 5" (click)="addOption(question)">＋ Adicionar alternativa</button>
                   </div>
-                  <label class="editor-field">Resposta correta<select [name]="'correct-' + questionIndex" [value]="question.a" (change)="question.a = +$any($event.target).value">@for (option of question.opts; track $index; let optionIndex = $index) {<option [value]="optionIndex">{{ 'ABCDE'[optionIndex] }} — {{ option || 'Alternativa vazia' }}</option>}</select></label>
+                  <label class="editor-field">Resposta correta<select [name]="'correct-' + questionIndex" [value]="question.a.toString()" (change)="question.a = +$any($event.target).value">@for (option of question.opts; track $index; let optionIndex = $index) {<option [value]="optionIndex.toString()">{{ 'ABCDE'[optionIndex] }} — {{ option || 'Alternativa vazia' }}</option>}</select></label>
                   <label class="editor-field">Explicação após responder<textarea [name]="'why-' + questionIndex" [value]="question.why" (input)="question.why = $any($event.target).value" rows="2" placeholder="Explique por que a resposta está correta e ajude a aprender com o erro."></textarea></label>
                 </article>
               }
