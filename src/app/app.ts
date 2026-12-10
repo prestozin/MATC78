@@ -60,7 +60,8 @@ export class App {
       axis: module.axis ?? 'Diversidade Cultural',
       grade: module.grade ?? '1º ano',
       activities: module.activities ?? [],
-      resources: module.resources ?? []
+      resources: module.resources ?? [],
+      published: module.published !== false
     });
     this.teacherTab = 'editor';
   }
@@ -77,10 +78,16 @@ export class App {
     }
     this.editingModule.title = this.editingModule.title.trim();
     this.editingModule.description = this.editingModule.description.trim();
-    this.editingModule.stages = this.editingModule.stages.filter(stage => stage.title.trim() && stage.body.trim());
-    this.editingModule.quiz = this.editingModule.quiz.filter(question =>
+    const validStages = this.editingModule.stages.filter(stage => stage.title.trim() && stage.body.trim());
+    const validQuestions = this.editingModule.quiz.filter(question =>
       question.q.trim() && question.opts.filter(option => option.trim()).length >= 2
     );
+    if (!validStages.length || !validQuestions.length) {
+      this.facade.showToast('Cada módulo precisa de uma lição completa e uma pergunta com pelo menos duas alternativas.');
+      return;
+    }
+    this.editingModule.stages = validStages;
+    this.editingModule.quiz = validQuestions;
     this.facade.saveModule(this.editingModule);
     this.editingModule = null;
     this.teacherTab = 'content';
