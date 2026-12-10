@@ -1,12 +1,10 @@
 import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { LearningFacade } from './core/facades/learning.facade';
 import { LearningModule, QuizQuestion } from './models/learning.models';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
