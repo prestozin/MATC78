@@ -100,7 +100,7 @@
           <div class="teacher-metrics">
             <article><span class="metric-icon green">▤</span><strong>{{ facade.allModules.length }}</strong><small>módulos cadastrados</small></article>
             <article><span class="metric-icon blue">◉</span><strong>{{ facade.studentModules.length }}</strong><small>módulos publicados</small></article>
-            <article><span class="metric-icon yellow">✎</span><strong>{{ facade.allModules.reduce ? 0 : 0 }}</strong><small>atividades cadastradas</small></article>
+            <article><span class="metric-icon yellow">✎</span><strong>{{ totalActivities }}</strong><small>atividades cadastradas</small></article>
             <article><span class="metric-icon purple">★</span><strong>{{ facade.completedCount() }}</strong><small>conclusões neste navegador</small></article>
           </div>
           <div class="teacher-section-heading"><div><h3>Conteúdo recente</h3><p>Edite módulos, lições, avaliações e materiais.</p></div><button class="teacher-text-button" (click)="teacherTab = 'content'">Ver todos →</button></div>
