@@ -10,13 +10,55 @@ import { LearningModule, QuizQuestion } from './models/learning.models';
 })
 export class App {
   isTeacher = false;
-  teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'mediation' = 'overview';
+  teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
 
   constructor(readonly facade: LearningFacade) {}
 
   get totalActivities(): number {
     return this.facade.allModules.reduce((total, module) => total + (module.activities?.length ?? 0), 0);
+  }
+
+  // Demonstration-only class metrics. Replace with aggregated backend data when available.
+  private readonly demoClassMetrics = [
+    { students: 28, completed: 21, performance: 88 },
+    { students: 26, completed: 18, performance: 84 },
+    { students: 24, completed: 16, performance: 81 },
+    { students: 22, completed: 14, performance: 86 },
+    { students: 20, completed: 12, performance: 79 }
+  ];
+
+  get demoModuleMetrics() {
+    return this.facade.allModules.filter(module => module.published !== false).map((module, index) => {
+      const sample = this.demoClassMetrics[index % this.demoClassMetrics.length];
+      const completed = Math.min(sample.completed, sample.students);
+      return {
+        moduleId: module.id,
+        title: module.title,
+        students: sample.students,
+        completed,
+        inProgress: sample.students - completed,
+        performance: sample.performance,
+        completionRate: Math.round((completed / sample.students) * 100)
+      };
+    });
+  }
+
+  get demoTotalStudents(): number {
+    return Math.max(0, ...this.demoModuleMetrics.map(metric => metric.students));
+  }
+
+  get demoTotalEnrollments(): number {
+    return this.demoModuleMetrics.reduce((total, metric) => total + metric.students, 0);
+  }
+
+  get demoTotalCompletions(): number {
+    return this.demoModuleMetrics.reduce((total, metric) => total + metric.completed, 0);
+  }
+
+  get demoAveragePerformance(): number {
+    const metrics = this.demoModuleMetrics;
+    return metrics.length ? Math.round(metrics.reduce((total, metric) => total + metric.performance, 0) / metrics.length) : 0;
   }
 
   enterTeacher(): void {
