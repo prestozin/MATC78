@@ -74,6 +74,10 @@ export class App {
       this.facade.showToast('Adicione ao menos uma lição e uma pergunta.');
       return;
     }
+    if (this.editingModule.published === false && this.facade.allModules.some(module => module.id > this.editingModule!.id && module.published !== false)) {
+      this.facade.showToast('Despublique os módulos seguintes primeiro para preservar a sequência.');
+      return;
+    }
     if (this.editingModule.published) {
       const previousDraft = this.facade.allModules.find(module => module.id > 5 && module.id < this.editingModule!.id && module.published === false);
       if (previousDraft) {
@@ -177,6 +181,10 @@ export class App {
   deleteModule(module: LearningModule): void {
     if (module.id <= 5) {
       this.facade.showToast('Os cinco módulos iniciais são parte da trilha-base e não podem ser removidos.');
+      return;
+    }
+    if (module.published !== false || this.facade.progress().completed.includes(module.id)) {
+      this.facade.showToast('Somente rascunhos ainda não iniciados podem ser excluídos.');
       return;
     }
     const lastId = Math.max(...this.facade.allModules.map(item => item.id));
