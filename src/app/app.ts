@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LearningFacade } from './core/facades/learning.facade';
-import { LearningActivity, LearningModule, LearningResource, LearningStage, QuizQuestion } from './models/learning.models';
+import { LearningModule, QuizQuestion } from './models/learning.models';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +16,10 @@ export class App {
   editingModule: LearningModule | null = null;
 
   constructor(readonly facade: LearningFacade) {}
+
+  get totalActivities(): number {
+    return this.facade.allModules.reduce((total, module) => total + (module.activities?.length ?? 0), 0);
+  }
 
   enterTeacher(): void {
     this.isTeacher = true;
