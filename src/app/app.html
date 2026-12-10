@@ -133,13 +133,13 @@
             <section class="editor-section">
               <div class="editor-section-title"><span>01</span><div><h3>Identificação do módulo</h3><p>Defina a organização curricular e o objetivo do conteúdo.</p></div></div>
               <div class="editor-grid">
-                <label class="editor-field wide">Título do módulo<input name="moduleTitle" [(ngModel)]="draft.title" placeholder="Ex.: Cultura, memória e identidade" required></label>
-                <label class="editor-field">Ano escolar<select name="moduleGrade" [(ngModel)]="draft.grade"><option>1º ano</option><option>2º ano</option><option>3º ano</option><option>4º ano</option><option>5º ano</option></select></label>
-                <label class="editor-field">Eixo temático<select name="moduleAxis" [(ngModel)]="draft.axis"><option>Diversidade Cultural</option><option>Lógica de Programação</option></select></label>
-                <label class="editor-field">Identificação curta<input name="moduleTag" [(ngModel)]="draft.tag" placeholder="Ex.: IDENTIDADE E DIVERSIDADE"></label>
-                <label class="editor-field">Tempo estimado<input name="moduleTime" [(ngModel)]="draft.time" placeholder="10 min"></label>
-                <label class="editor-field wide">Descrição<textarea name="moduleDescription" [(ngModel)]="draft.description" rows="3" placeholder="O que o estudante vai aprender?" required></textarea></label>
-                <label class="editor-check"><input type="checkbox" name="modulePublished" [(ngModel)]="draft.published"> Publicar este módulo na área do estudante</label>
+                <label class="editor-field wide">Título do módulo<input name="moduleTitle" [value]="draft.title" (input)="draft.title = $any($event.target).value" placeholder="Ex.: Cultura, memória e identidade" required></label>
+                <label class="editor-field">Ano escolar<select name="moduleGrade" [value]="draft.grade" (change)="draft.grade = $any($event.target).value"><option>1º ano</option><option>2º ano</option><option>3º ano</option><option>4º ano</option><option>5º ano</option></select></label>
+                <label class="editor-field">Eixo temático<select name="moduleAxis" [value]="draft.axis" (change)="draft.axis = $any($event.target).value"><option>Diversidade Cultural</option><option>Lógica de Programação</option></select></label>
+                <label class="editor-field">Identificação curta<input name="moduleTag" [value]="draft.tag" (input)="draft.tag = $any($event.target).value" placeholder="Ex.: IDENTIDADE E DIVERSIDADE"></label>
+                <label class="editor-field">Tempo estimado<input name="moduleTime" [value]="draft.time" (input)="draft.time = $any($event.target).value" placeholder="10 min"></label>
+                <label class="editor-field wide">Descrição<textarea name="moduleDescription" [value]="draft.description" (input)="draft.description = $any($event.target).value" rows="3" placeholder="O que o estudante vai aprender?" required></textarea></label>
+                <label class="editor-check"><input type="checkbox" name="modulePublished" [checked]="draft.published" (change)="draft.published = $any($event.target).checked"> Publicar este módulo na área do estudante</label>
               </div>
             </section>
 
@@ -148,9 +148,9 @@
               @for (stage of draft.stages; track $index; let stageIndex = $index) {
                 <article class="editor-item">
                   <div class="editor-item-heading"><strong>Lição {{ stageIndex + 1 }}</strong><div><button type="button" class="icon-text-button" [disabled]="stageIndex === 0" (click)="moveStage(stageIndex, -1)">↑</button><button type="button" class="icon-text-button" [disabled]="stageIndex === draft.stages.length - 1" (click)="moveStage(stageIndex, 1)">↓</button><button type="button" class="icon-text-button danger" [disabled]="draft.stages.length === 1" (click)="removeStage(stageIndex)">Excluir</button></div></div>
-                  <label class="editor-field">Título da lição<input [name]="'stage-title-' + stageIndex" [(ngModel)]="stage.title" placeholder="Título curto"></label>
-                  <label class="editor-field">Explicação para o estudante<textarea [name]="'stage-body-' + stageIndex" [(ngModel)]="stage.body" rows="4" placeholder="Explique o conteúdo com linguagem adequada à faixa etária."></textarea></label>
-                  <label class="editor-field">Dica ou destaque (opcional)<textarea [name]="'stage-callout-' + stageIndex" [(ngModel)]="stage.callout" rows="2" placeholder="Uma ideia importante para lembrar..."></textarea></label>
+                  <label class="editor-field">Título da lição<input [name]="'stage-title-' + stageIndex" [value]="stage.title" (input)="stage.title = $any($event.target).value" placeholder="Título curto"></label>
+                  <label class="editor-field">Explicação para o estudante<textarea [name]="'stage-body-' + stageIndex" [value]="stage.body" (input)="stage.body = $any($event.target).value" rows="4" placeholder="Explique o conteúdo com linguagem adequada à faixa etária."></textarea></label>
+                  <label class="editor-field">Dica ou destaque (opcional)<textarea [name]="'stage-callout-' + stageIndex" [value]="stage.callout" (input)="stage.callout = $any($event.target).value" rows="2" placeholder="Uma ideia importante para lembrar..."></textarea></label>
                 </article>
               }
             </section>
@@ -160,15 +160,15 @@
               @for (question of draft.quiz; track $index; let questionIndex = $index) {
                 <article class="editor-item question-editor">
                   <div class="editor-item-heading"><strong>Pergunta {{ questionIndex + 1 }}</strong><div><button type="button" class="icon-text-button" [disabled]="questionIndex === 0" (click)="moveQuestion(questionIndex, -1)">↑</button><button type="button" class="icon-text-button" [disabled]="questionIndex === draft.quiz.length - 1" (click)="moveQuestion(questionIndex, 1)">↓</button><button type="button" class="icon-text-button danger" [disabled]="draft.quiz.length === 1" (click)="removeQuestion(questionIndex)">Excluir</button></div></div>
-                  <label class="editor-field">Enunciado<input [name]="'question-' + questionIndex" [(ngModel)]="question.q" placeholder="Digite a pergunta"></label>
+                  <label class="editor-field">Enunciado<input [name]="'question-' + questionIndex" [value]="question.q" (input)="question.q = $any($event.target).value" placeholder="Digite a pergunta"></label>
                   <div class="answer-options">
                     @for (option of question.opts; track $index; let optionIndex = $index) {
-                      <label class="editor-field option-field"><span>Alternativa {{ 'ABCDE'[optionIndex] }}</span><div class="option-input-wrap"><input [name]="'option-' + questionIndex + '-' + optionIndex" [(ngModel)]="question.opts[optionIndex]" placeholder="Texto da alternativa"><button type="button" class="icon-text-button danger" [disabled]="question.opts.length <= 2" (click)="removeOption(question, optionIndex)">×</button></div></label>
+                      <label class="editor-field option-field"><span>Alternativa {{ 'ABCDE'[optionIndex] }}</span><div class="option-input-wrap"><input [name]="'option-' + questionIndex + '-' + optionIndex" [value]="question.opts[optionIndex]" (input)="question.opts[optionIndex] = $any($event.target).value" placeholder="Texto da alternativa"><button type="button" class="icon-text-button danger" [disabled]="question.opts.length <= 2" (click)="removeOption(question, optionIndex)">×</button></div></label>
                     }
                     <button type="button" class="add-option-button" [disabled]="question.opts.length >= 5" (click)="addOption(question)">＋ Adicionar alternativa</button>
                   </div>
-                  <label class="editor-field">Resposta correta<select [name]="'correct-' + questionIndex" [(ngModel)]="question.a">@for (option of question.opts; track $index; let optionIndex = $index) {<option [ngValue]="optionIndex">{{ 'ABCDE'[optionIndex] }} — {{ option || 'Alternativa vazia' }}</option>}</select></label>
-                  <label class="editor-field">Explicação após responder<textarea [name]="'why-' + questionIndex" [(ngModel)]="question.why" rows="2" placeholder="Explique por que a resposta está correta e ajude a aprender com o erro."></textarea></label>
+                  <label class="editor-field">Resposta correta<select [name]="'correct-' + questionIndex" [value]="question.a" (change)="question.a = +$any($event.target).value">@for (option of question.opts; track $index; let optionIndex = $index) {<option [ngValue]="optionIndex">{{ 'ABCDE'[optionIndex] }} — {{ option || 'Alternativa vazia' }}</option>}</select></label>
+                  <label class="editor-field">Explicação após responder<textarea [name]="'why-' + questionIndex" [value]="question.why" (input)="question.why = $any($event.target).value" rows="2" placeholder="Explique por que a resposta está correta e ajude a aprender com o erro."></textarea></label>
                 </article>
               }
               <div class="editor-hint">O estudante recebe feedback imediato. A aprovação do módulo continua exigindo pelo menos 75% de acertos.</div>
@@ -179,9 +179,9 @@
               @for (activity of draft.activities ?? []; track activity.id; let activityIndex = $index) {
                 <article class="editor-item">
                   <div class="editor-item-heading"><strong>Atividade {{ activityIndex + 1 }}</strong><button type="button" class="icon-text-button danger" (click)="removeActivity(activityIndex)">Excluir</button></div>
-                  <label class="editor-field">Título<input [name]="'activity-title-' + activityIndex" [(ngModel)]="activity.title" placeholder="Ex.: Crie uma sequência de comandos"></label>
-                  <label class="editor-field">Formato<select [name]="'activity-type-' + activityIndex" [(ngModel)]="activity.type"><option value="logic">Desafio de lógica</option><option value="reflection">Reflexão individual</option><option value="collaborative">Atividade colaborativa</option><option value="creative">Criação livre</option></select></label>
-                  <label class="editor-field">Orientações<textarea [name]="'activity-instructions-' + activityIndex" [(ngModel)]="activity.instructions" rows="3" placeholder="Explique como realizar a atividade."></textarea></label>
+                  <label class="editor-field">Título<input [name]="'activity-title-' + activityIndex" [value]="activity.title" (input)="activity.title = $any($event.target).value" placeholder="Ex.: Crie uma sequência de comandos"></label>
+                  <label class="editor-field">Formato<select [name]="'activity-type-' + activityIndex" [value]="activity.type" (change)="activity.type = $any($event.target).value"><option value="logic">Desafio de lógica</option><option value="reflection">Reflexão individual</option><option value="collaborative">Atividade colaborativa</option><option value="creative">Criação livre</option></select></label>
+                  <label class="editor-field">Orientações<textarea [name]="'activity-instructions-' + activityIndex" [value]="activity.instructions" (input)="activity.instructions = $any($event.target).value" rows="3" placeholder="Explique como realizar a atividade."></textarea></label>
                 </article>
               }
               @if (!draft.activities?.length) {<p class="editor-empty">Nenhuma atividade complementar. Adicione uma proposta prática para ampliar a aprendizagem.</p>}
@@ -192,10 +192,10 @@
               @for (resource of draft.resources ?? []; track resource.id; let resourceIndex = $index) {
                 <article class="editor-item resource-editor">
                   <div class="editor-item-heading"><strong>Material {{ resourceIndex + 1 }}</strong><button type="button" class="icon-text-button danger" (click)="removeResource(resourceIndex)">Excluir</button></div>
-                  <label class="editor-field">Nome do material<input [name]="'resource-title-' + resourceIndex" [(ngModel)]="resource.title" placeholder="Ex.: Vídeo sobre culturas brasileiras"></label>
+                  <label class="editor-field">Nome do material<input [name]="'resource-title-' + resourceIndex" [value]="resource.title" (input)="resource.title = $any($event.target).value" placeholder="Ex.: Vídeo sobre culturas brasileiras"></label>
                   <div class="editor-grid">
-                    <label class="editor-field">Tipo<select [name]="'resource-type-' + resourceIndex" [(ngModel)]="resource.type"><option value="video">Vídeo</option><option value="audio">Áudio</option><option value="pdf">PDF / e-book</option><option value="image">Imagem / infográfico</option><option value="link">Link externo</option></select></label>
-                    <label class="editor-field">URL<input [name]="'resource-url-' + resourceIndex" [(ngModel)]="resource.url" type="url" placeholder="https://..."></label>
+                    <label class="editor-field">Tipo<select [name]="'resource-type-' + resourceIndex" [value]="resource.type" (change)="resource.type = $any($event.target).value"><option value="video">Vídeo</option><option value="audio">Áudio</option><option value="pdf">PDF / e-book</option><option value="image">Imagem / infográfico</option><option value="link">Link externo</option></select></label>
+                    <label class="editor-field">URL<input [name]="'resource-url-' + resourceIndex" [value]="resource.url" (input)="resource.url = $any($event.target).value" type="url" placeholder="https://..."></label>
                   </div>
                 </article>
               }
