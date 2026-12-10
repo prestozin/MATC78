@@ -1,6 +1,6 @@
 <div class="app-shell">
   <header class="topbar">
-    <a class="brand" href="#" (click)="$event.preventDefault(); facade.navigate('home')"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
+    <a class="brand" href="#" (click)="$event.preventDefault(); isTeacher ? enterStudent() : facade.navigate('home')"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
     @if (!isTeacher) {
       <nav class="top-nav" aria-label="Navegação do estudante">
         <button [class.active]="facade.currentView() === 'home' || facade.currentView() === 'lesson'" (click)="facade.navigate('home')">Aprender</button>
