@@ -74,18 +74,31 @@ export class App {
       this.facade.showToast('Adicione ao menos uma lição e uma pergunta.');
       return;
     }
+    if (this.editingModule.published) {
+      const previousDraft = this.facade.allModules.find(module => module.id > 5 && module.id < this.editingModule!.id && module.published === false);
+      if (previousDraft) {
+        this.facade.showToast('Publique os módulos personalizados anteriores antes deste, para manter a sequência da jornada.');
+        return;
+      }
+    }
     this.editingModule.title = this.editingModule.title.trim();
     this.editingModule.description = this.editingModule.description.trim();
     const validStages = this.editingModule.stages.filter(stage => stage.title.trim() && stage.body.trim());
     const validQuestions = this.editingModule.quiz.filter(question =>
       question.q.trim() && question.opts.filter(option => option.trim()).length >= 2
-    );
+    ).map(question => {
+      const correctOption = question.opts[question.a];
+      const options = question.opts.filter(option => option.trim());
+      return { ...question, opts: options, a: Math.max(0, options.indexOf(correctOption)) };
+    });
     if (!validStages.length || !validQuestions.length) {
       this.facade.showToast('Cada módulo precisa de uma lição completa e uma pergunta com pelo menos duas alternativas.');
       return;
     }
     this.editingModule.stages = validStages;
     this.editingModule.quiz = validQuestions;
+    this.editingModule.activities = (this.editingModule.activities ?? []).filter(activity => activity.title.trim() && activity.instructions.trim());
+    this.editingModule.resources = (this.editingModule.resources ?? []).filter(resource => resource.title.trim() && resource.url.trim());
     this.facade.saveModule(this.editingModule);
     this.editingModule = null;
     this.teacherTab = 'content';
@@ -154,12 +167,21 @@ export class App {
   }
 
   togglePublication(module: LearningModule): void {
+    if (module.published !== false && this.facade.allModules.some(item => item.id > module.id && item.published !== false)) {
+      this.facade.showToast('Despublique os módulos seguintes primeiro para preservar a sequência.');
+      return;
+    }
     this.facade.saveModule({ ...module, published: module.published === false });
   }
 
   deleteModule(module: LearningModule): void {
     if (module.id <= 5) {
       this.facade.showToast('Os cinco módulos iniciais são parte da trilha-base e não podem ser removidos.');
+      return;
+    }
+    const lastId = Math.max(...this.facade.allModules.map(item => item.id));
+    if (module.id !== lastId) {
+      this.facade.showToast('Remova primeiro os módulos personalizados mais recentes.');
       return;
     }
     this.facade.deleteModule(module.id);
