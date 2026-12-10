@@ -219,3 +219,91 @@ body[data-theme='dark'] .icon-text-button,body[data-theme='dark'] .teacher-secon
 body[data-theme='dark'] .editor-hint{background:#192f3c;color:#b7cbd4;border-color:#267ca3}body[data-theme='dark'] .add-option-button{color:#9be56e;border-color:#4d7b3b}
 body[data-theme='dark'] .report-notice{background:#332d1d;border-color:#5e4b22}body[data-theme='dark'] .report-notice strong{color:#f1ca63}body[data-theme='dark'] .report-notice p{color:#c9bc9c}
 body[data-theme='dark'] .mediation-icon{background:#3c2935;color:#f19ab8}
+
+
+
+/* Accessibility and readability pass — clearer type scale and calmer layouts */
+:root{--muted:#657680;--line:#dce5e8;--soft:#f3f7f8}
+body{font-size:16px;line-height:1.6}
+button,input,textarea,select{font:inherit}
+.topbar{gap:clamp(18px,3vw,42px);padding-inline:clamp(16px,4vw,56px)}
+.top-nav{gap:4px}.top-nav button{font-size:15px;padding-inline:clamp(10px,1.4vw,18px)}
+.top-actions{gap:9px}.role-switch{font-size:13px;padding:10px 14px}
+.dashboard{max-width:1240px;grid-template-columns:minmax(0,1fr) 290px;gap:30px}
+.welcome-card{padding:clamp(24px,3vw,38px);min-height:250px}
+.welcome-card p,.journey-overview>p,.page-lead,.lesson-top p{font-size:16px;line-height:1.7}
+.eyebrow{font-size:12px;letter-spacing:1px}
+.path-title h2{font-size:27px}.path-title p{font-size:14px}
+.unit-row{grid-template-columns:76px minmax(0,1fr);gap:13px;min-height:145px}
+.unit-marker span{width:60px;height:60px;font-size:23px}
+.unit-card{padding:20px 22px;min-height:125px}
+.unit-label{font-size:11px}.unit-info h3{font-size:20px;line-height:1.3}
+.unit-info p{font-size:14px;line-height:1.55}.unit-button{font-size:13px;padding:12px 15px}
+.side-card{padding:22px}.side-card h3{font-size:19px}.side-card p{font-size:14px;line-height:1.65}
+.simple-page,.lesson-page{max-width:960px;margin:42px auto;padding-inline:26px}
+.simple-page h1,.lesson-top h1{font-size:clamp(32px,4vw,42px);line-height:1.18}
+.section-title{font-size:24px}.badge-card{padding:22px}.badge-card strong{font-size:16px}.badge-card p{font-size:14px;line-height:1.55}
+.teacher-layout{max-width:1380px;grid-template-columns:260px minmax(0,1fr);gap:32px;margin:32px auto;padding-inline:clamp(18px,3vw,38px)}
+.teacher-sidebar{padding:25px 19px;gap:9px}
+.teacher-sidebar h1{font-size:25px;line-height:1.25}.teacher-sidebar>p{font-size:14px;line-height:1.6}
+.teacher-sidebar>button{font-size:14px;padding:13px 14px;gap:12px}
+.teacher-sidebar>button span{width:30px;height:30px;font-size:17px}
+.teacher-sidebar-note{padding:16px}.teacher-sidebar-note strong{font-size:14px}.teacher-sidebar-note span{font-size:13px;line-height:1.6}
+.teacher-heading{margin:5px 0 27px;gap:18px}.teacher-heading h2{font-size:clamp(28px,3vw,36px);line-height:1.2;letter-spacing:-.5px}
+.teacher-heading p{font-size:15px;line-height:1.6;max-width:700px}
+.teacher-primary,.teacher-secondary-button,.teacher-small-button,.teacher-danger-button,.teacher-text-button{font-size:14px;line-height:1.35}
+.teacher-primary{padding:13px 18px}.teacher-secondary-button{padding:11px 15px}.teacher-small-button,.teacher-danger-button{padding:10px 13px}
+.teacher-metrics{gap:15px;margin-bottom:32px}
+.teacher-metrics article{padding:18px 16px;min-height:88px}
+.teacher-metrics strong{font-size:29px}.teacher-metrics small{font-size:12px;line-height:1.4}
+.metric-icon{width:42px;height:42px;font-size:19px}
+.teacher-section-heading h3,.teacher-subheading{font-size:21px}
+.teacher-section-heading p{font-size:14px;line-height:1.5}
+.teacher-module-list{gap:14px}
+.teacher-module-row{padding:16px 18px;gap:15px}
+.teacher-module-number{width:42px;height:42px;flex-basis:42px;font-size:18px}
+.teacher-module-copy strong{font-size:15px}.teacher-module-copy small{font-size:12px;line-height:1.5}
+.publish-state{font-size:12px;padding:6px 11px}
+.local-data-note,.teacher-filter-note{padding:15px 17px;font-size:13px;line-height:1.65}
+.teacher-module-card{padding:22px;margin-bottom:2px}
+.teacher-module-card .teacher-module-copy .unit-label{font-size:12px}
+.teacher-module-card .teacher-module-copy h3{font-size:21px;line-height:1.3}
+.teacher-module-card .teacher-module-copy p{font-size:14px;line-height:1.6}
+.teacher-module-meta{gap:9px}.teacher-module-meta span{font-size:12px;padding:7px 10px}
+.teacher-card-actions{gap:10px}
+.editor-section{padding:clamp(18px,2.2vw,26px);border-radius:18px}
+.editor-section-title{gap:14px;margin-bottom:21px}
+.editor-section-title>span{width:40px;height:40px;flex-basis:40px;font-size:14px}
+.editor-section-title h3{font-size:20px;line-height:1.3}
+.editor-section-title p{font-size:13px;line-height:1.55}
+.editor-field{font-size:14px;gap:8px;margin-bottom:16px}
+.editor-field input,.editor-field textarea,.editor-field select{padding:13px 14px;font-size:15px;line-height:1.55;border-radius:11px;min-height:48px}
+.editor-field textarea{min-height:100px}
+.editor-check{font-size:14px;line-height:1.5}
+.editor-item{padding:18px;margin-top:16px;border-radius:14px}
+.editor-item-heading{margin-bottom:16px}.editor-item-heading>strong{font-size:15px}
+.icon-text-button{min-width:36px;min-height:34px;padding:7px 10px;font-size:13px}
+.add-option-button{padding:9px 12px;font-size:13px}
+.editor-hint{font-size:13px;line-height:1.65;padding:14px 16px}
+.editor-empty{padding:18px;font-size:14px;line-height:1.6}
+.editor-footer{gap:12px;padding:10px 0 24px}
+.teacher-activity-row{padding:17px;gap:15px}.teacher-activity-row strong{font-size:15px}
+.teacher-activity-row p{font-size:13px;line-height:1.55}.teacher-activity-row small{font-size:12px}
+.activity-type-icon{width:42px;height:42px;flex-basis:42px;font-size:20px}
+.report-notice{padding:19px}.report-notice strong{font-size:15px}.report-notice p{font-size:13px;line-height:1.65}
+.report-module{padding:16px 0}.report-module strong{font-size:14px}.report-module span{font-size:12px}
+.mediation-card,.mediation-guidelines{padding:25px}.mediation-card h3,.mediation-guidelines h3{font-size:21px}
+.mediation-card p,.mediation-guidelines li{font-size:14px;line-height:1.7}
+.student-extra-section h3{font-size:22px}.student-activity{padding:16px}
+.student-activity strong{font-size:15px}.student-activity span{font-size:12px}.student-activity p{font-size:14px;line-height:1.6}
+.student-resource{padding:14px}.student-resource strong{font-size:14px}.student-resource small{font-size:12px}
+@media(max-width:1000px){.dashboard{grid-template-columns:minmax(0,1fr) 260px;gap:22px}.teacher-layout{grid-template-columns:225px minmax(0,1fr);gap:22px}}
+@media(max-width:900px){.dashboard{grid-template-columns:1fr;max-width:760px}.right-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-layout{grid-template-columns:1fr}.teacher-sidebar{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.teacher-sidebar>.eyebrow,.teacher-sidebar>h1,.teacher-sidebar>p,.teacher-sidebar-note{grid-column:1/-1}.teacher-sidebar>button{justify-content:flex-start;font-size:13px}.teacher-sidebar>button span{display:grid}.teacher-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){body{font-size:15px}.topbar{height:auto;min-height:66px;flex-wrap:wrap;gap:8px 12px;padding:10px 14px}.brand{font-size:25px}.brand-mascot{width:36px;height:36px}.top-nav{order:3;width:100%;height:43px;justify-content:space-around}.top-nav button{font-size:13px;padding:0 10px}.top-actions{gap:6px}.role-switch{font-size:11px;padding:8px 9px}.dashboard{margin:20px auto;padding:0 15px}.welcome-card{min-height:210px;padding:21px}.welcome-card h1{font-size:31px}.welcome-card p{font-size:14px}.mascot{flex-basis:90px;width:90px;height:90px;margin-right:0}.mascot-face{width:68px;height:60px;gap:17px}.mascot-face i{width:7px;height:10px}.journey-overview{padding:22px}.journey-overview h1{font-size:28px}.journey-overview>p{font-size:14px}.journey-stats{gap:7px}.journey-stats>div{padding:11px 9px}.journey-stats strong{font-size:22px}.journey-stats span{font-size:10px}.unit-row{grid-template-columns:49px minmax(0,1fr);gap:9px;min-height:0;margin-bottom:13px}.unit-map:before{left:20px;top:40px;bottom:35px;width:6px}.unit-marker span{width:40px;height:40px;margin-top:8px;border-radius:14px;font-size:17px}.unit-card{min-height:0;padding:14px 13px;gap:8px;margin-bottom:0;flex-wrap:wrap}.unit-info{min-width:0;flex:1 1 100%}.unit-info h3{font-size:17px}.unit-info p{font-size:13px}.unit-button{font-size:12px;min-width:95px;padding:10px 12px}.right-rail{grid-template-columns:1fr}.simple-page,.lesson-page{margin:27px auto;padding:0 16px}.simple-page h1,.lesson-top h1{font-size:31px}.page-lead,.lesson-top p{font-size:14px}.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-layout{margin:18px auto;padding:0 14px;gap:17px}.teacher-sidebar{grid-template-columns:repeat(2,minmax(0,1fr));padding:15px}.teacher-sidebar h1{font-size:22px}.teacher-sidebar>button{justify-content:flex-start;padding:10px 8px;font-size:12px}.teacher-sidebar>button span{display:none}.teacher-heading{align-items:stretch;flex-direction:column;margin-bottom:20px}.teacher-heading h2{font-size:27px}.teacher-heading p{font-size:14px}.teacher-primary{width:100%}.teacher-metrics{gap:9px}.teacher-metrics article{min-height:78px;padding:12px 10px;grid-template-columns:32px 1fr;column-gap:8px}.metric-icon{width:31px;height:31px;font-size:16px}.teacher-metrics strong{font-size:23px}.teacher-metrics small{font-size:10px}.teacher-module-row{flex-wrap:wrap;padding:13px}.teacher-module-copy{min-width:calc(100% - 60px)}.teacher-module-card{padding:16px}.teacher-module-card .teacher-module-copy h3{font-size:19px}.teacher-card-actions>*{flex:1 1 auto}.editor-section{padding:15px}.editor-section-title{align-items:flex-start;flex-wrap:wrap}.editor-section-title>div{min-width:calc(100% - 56px)}.editor-section-title>button{margin-left:54px}.editor-grid{grid-template-columns:1fr;gap:0}.editor-field.wide{grid-column:auto}.editor-field input,.editor-field textarea,.editor-field select{font-size:16px}.editor-item{padding:13px}.editor-item-heading{align-items:flex-start}.editor-item-heading>div{flex-wrap:wrap;justify-content:flex-end}.option-input-wrap{align-items:stretch}.option-input-wrap input{min-width:0}.teacher-activity-row{align-items:flex-start;flex-wrap:wrap}.teacher-activity-row>div{min-width:calc(100% - 60px)}.teacher-activity-row>button{margin-left:54px}.editor-footer{flex-direction:column-reverse}.editor-footer>*{width:100%}.mediation-card,.mediation-guidelines{padding:18px}}
+body[data-theme='dark']{--muted:#aab8c0;--line:#354550;--soft:#1b2834}
+body[data-theme='dark'] .teacher-module-card,body[data-theme='dark'] .teacher-module-row,body[data-theme='dark'] .teacher-metrics article,body[data-theme='dark'] .editor-section,body[data-theme='dark'] .mediation-card,body[data-theme='dark'] .mediation-guidelines,body[data-theme='dark'] .teacher-activity-row{background:#17232d}
+body[data-theme='dark'] .unit-card,body[data-theme='dark'] .side-card,body[data-theme='dark'] .badge-card{background:#17232d}
+body[data-theme='dark'] .unit-info p,body[data-theme='dark'] .teacher-heading p,body[data-theme='dark'] .editor-section-title p,body[data-theme='dark'] .teacher-module-copy p{color:#aab8c0}
+body[data-theme='dark'] .unit-row.locked .unit-card{background:#1b2832}
+body[data-theme='dark'] .teacher-module-meta span{background:#263541;color:#c1cdd2}
+body[data-theme='dark'] .teacher-module-copy small{color:#aab8c0}
