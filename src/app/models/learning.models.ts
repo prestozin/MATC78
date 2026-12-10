@@ -1,5 +1,5 @@
 export type Theme = 'light' | 'dark';
-export type ViewName = 'home' | 'journey' | 'achievements' | 'lesson';
+export type ViewName = 'home' | 'journey' | 'achievements' | 'lesson' | 'teacher';
 export type ModuleStatus = 'done' | 'open' | 'locked';
 
 export interface LearningStage {
