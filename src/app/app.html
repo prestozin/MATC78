@@ -1,13 +1,18 @@
 <div class="app-shell">
   <header class="topbar">
     <a class="brand" href="#" (click)="$event.preventDefault(); facade.navigate('home')"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
-    <nav class="top-nav" aria-label="Navegação principal">
-      <button [class.active]="facade.currentView() === 'home' || facade.currentView() === 'lesson'" (click)="facade.navigate('home')">Aprender</button>
-      <button [class.active]="facade.currentView() === 'journey'" (click)="facade.navigate('journey')">Jornada</button>
-      <button [class.active]="facade.currentView() === 'achievements'" (click)="facade.navigate('achievements')">Conquistas</button>
-    </nav>
+    @if (!isTeacher) {
+      <nav class="top-nav" aria-label="Navegação do estudante">
+        <button [class.active]="facade.currentView() === 'home' || facade.currentView() === 'lesson'" (click)="facade.navigate('home')">Aprender</button>
+        <button [class.active]="facade.currentView() === 'journey'" (click)="facade.navigate('journey')">Jornada</button>
+        <button [class.active]="facade.currentView() === 'achievements'" (click)="facade.navigate('achievements')">Conquistas</button>
+      </nav>
+    } @else {
+      <div class="teacher-top-label">PAINEL DO PROFESSOR</div>
+    }
     <div class="top-actions">
-      <div class="streak"><span>🔥</span><strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div>
+      <button class="role-switch" (click)="isTeacher ? enterStudent() : enterTeacher()">{{ isTeacher ? 'Área do estudante' : 'Área do professor' }}</button>
+      @if (!isTeacher) { <div class="streak"><span>🔥</span><strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div> }
       <div class="theme-switch" aria-label="Tema"><button [class.active]="facade.theme() === 'light'" (click)="facade.toggleTheme('light')" aria-label="Tema claro">☀</button><button [class.active]="facade.theme() === 'dark'" (click)="facade.toggleTheme('dark')" aria-label="Tema escuro">☾</button></div>
       <div class="avatar">A</div>
     </div>
@@ -34,21 +39,21 @@
             </div>
             <button class="unit-button" (click)="facade.openModule(facade.currentLearningModule().id)">{{ facade.progress().completed.includes(facade.currentLearningModule().id) ? 'REVISAR MÓDULO' : 'CONTINUAR MÓDULO' }}</button>
           </article>
-          <div class="home-overall-progress"><span>JORNADA COMPLETA</span><strong>{{ facade.completedCount() }} de 5 módulos concluídos</strong><div class="goal-track"><i [style.width.%]="facade.progressPercent()"></i></div><button class="text-link" (click)="facade.navigate('journey')">Ver todos os módulos →</button></div>
+          <div class="home-overall-progress"><span>JORNADA COMPLETA</span><strong>{{ facade.completedCount() }} de {{ facade.studentModules.length }} módulos concluídos</strong><div class="goal-track"><i [style.width.%]="facade.progressPercent()"></i></div><button class="text-link" (click)="facade.navigate('journey')">Ver todos os módulos →</button></div>
         } @else {
           <section class="journey-overview">
             <span class="eyebrow">MAPA DE APRENDIZAGEM</span>
             <h1>Sua jornada no Ediverso</h1>
-            <p>Explore os cinco módulos da jornada. Conclua cada desafio para liberar o próximo.</p>
+            <p>Explore os módulos da jornada. Conclua cada desafio para liberar o próximo.</p>
             <div class="journey-stats">
-              <div><strong>{{ facade.completedCount() }}/5</strong><span>módulos concluídos</span></div>
+              <div><strong>{{ facade.completedCount() }}/{{ facade.studentModules.length }}</strong><span>módulos concluídos</span></div>
               <div><strong>{{ facade.progress().stars }}</strong><span>estrelas conquistadas</span></div>
               <div><strong>{{ facade.progressPercent() }}%</strong><span>jornada completa</span></div>
             </div>
           </section>
           <div class="path-title"><div><span class="eyebrow">TODOS OS MÓDULOS</span><h2>Seu caminho de aprendizagem</h2><p>Veja o que já concluiu e o que ainda vai descobrir.</p></div></div>
           <div class="unit-map">
-            @for (module of facade.modules; track module.id; let index = $index) {
+            @for (module of facade.studentModules; track module.id; let index = $index) {
               <article class="unit-row" [class.done]="facade.moduleStatus(module) === 'done'" [class.locked]="facade.moduleStatus(module) === 'locked'" [class.current]="facade.moduleStatus(module) === 'open'">
                 <div class="unit-marker"><span>{{ facade.moduleStatus(module) === 'done' ? '✓' : facade.moduleStatus(module) === 'locked' ? '·' : index + 1 }}</span></div>
                 <div class="unit-card">
@@ -74,14 +79,173 @@
     <main class="simple-page"><span class="eyebrow">CADA PASSO CONTA</span><h1>Suas conquistas 🏆</h1><p class="page-lead">Veja tudo o que você já conquistou nessa aventura.</p><div class="achievement-summary"><span>⭐</span><div><small>TOTAL DE ESTRELAS</small><strong>{{ facade.progress().stars }}</strong></div></div><h2 class="section-title">Emblemas</h2><div class="badge-grid">@for (badge of facade.achievements(); track badge.title) {<article class="badge-card" [class.unearned]="!badge.earned"><div>{{ badge.icon }}</div><strong>{{ badge.title }}</strong><p>{{ badge.description }}</p></article>}</div></main>
   }
 
-  @if (facade.currentView() === 'lesson') {
+ 
+  @if (isTeacher && facade.currentView() === 'teacher') {
+    <main class="teacher-layout">
+      <aside class="teacher-sidebar">
+        <span class="eyebrow">ESPAÇO PEDAGÓGICO</span>
+        <h1>Olá, educador(a)!</h1>
+        <p>Organize experiências de aprendizagem com propósito.</p>
+        <button [class.active]="teacherTab === 'overview'" (click)="teacherTab = 'overview'"><span>⌂</span> Visão geral</button>
+        <button [class.active]="teacherTab === 'content' || teacherTab === 'editor'" (click)="teacherTab = 'content'"><span>▤</span> Módulos e trilhas</button>
+        <button [class.active]="teacherTab === 'activities'" (click)="teacherTab = 'activities'"><span>✎</span> Atividades</button>
+        <button [class.active]="teacherTab === 'reports'" (click)="teacherTab = 'reports'"><span>▥</span> Desempenho</button>
+        <button [class.active]="teacherTab === 'mediation'" (click)="teacherTab = 'mediation'"><span>♡</span> Mediação</button>
+        <div class="teacher-sidebar-note"><strong>Ensinar também é acolher.</strong><span>Conteúdos que valorizam a diversidade e despertam a curiosidade.</span></div>
+      </aside>
+
+      <section class="teacher-main">
+        @if (teacherTab === 'overview') {
+          <div class="teacher-heading"><div><span class="eyebrow">RESUMO DO AMBIENTE</span><h2>Painel pedagógico</h2><p>Acompanhe e organize o conteúdo do Ediverso.</p></div><button class="teacher-primary" (click)="createModule()">＋ Criar módulo</button></div>
+          <div class="teacher-metrics">
+            <article><span class="metric-icon green">▤</span><strong>{{ facade.allModules.length }}</strong><small>módulos cadastrados</small></article>
+            <article><span class="metric-icon blue">◉</span><strong>{{ facade.studentModules.length }}</strong><small>módulos publicados</small></article>
+            <article><span class="metric-icon yellow">✎</span><strong>{{ facade.allModules.reduce ? 0 : 0 }}</strong><small>atividades cadastradas</small></article>
+            <article><span class="metric-icon purple">★</span><strong>{{ facade.completedCount() }}</strong><small>conclusões neste navegador</small></article>
+          </div>
+          <div class="teacher-section-heading"><div><h3>Conteúdo recente</h3><p>Edite módulos, lições, avaliações e materiais.</p></div><button class="teacher-text-button" (click)="teacherTab = 'content'">Ver todos →</button></div>
+          <div class="teacher-module-list">
+            @for (module of facade.allModules.slice(0, 4); track module.id) {
+              <article class="teacher-module-row"><span class="teacher-module-number">{{ module.id }}</span><div class="teacher-module-copy"><strong>{{ module.title }}</strong><small>{{ module.axis ?? 'Eixo não definido' }} · {{ module.grade ?? 'Ano não definido' }}</small></div><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span><button class="teacher-small-button" (click)="editModule(module)">Editar</button></article>
+            }
+          </div>
+          <p class="local-data-note">Protótipo local: indicadores de desempenho representam apenas o progresso salvo neste navegador, não dados de uma turma real.</p>
+        }
+
+        @if (teacherTab === 'content') {
+          <div class="teacher-heading"><div><span class="eyebrow">CONTEÚDO PEDAGÓGICO</span><h2>Módulos e trilhas</h2><p>Crie, personalize, ordene e publique conteúdos para os estudantes.</p></div><button class="teacher-primary" (click)="createModule()">＋ Novo módulo</button></div>
+          <div class="teacher-filter-note">Organização recomendada: ano escolar · eixo temático · sequência de aprendizagem.</div>
+          <div class="teacher-module-list">
+            @for (module of facade.allModules; track module.id) {
+              <article class="teacher-module-card">
+                <div class="teacher-module-card-top"><span class="teacher-module-number">{{ module.id }}</span><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span></div>
+                <div class="teacher-module-copy"><span class="unit-label">{{ module.axis ?? 'Eixo não definido' }} · {{ module.grade ?? 'Ano não definido' }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p></div>
+                <div class="teacher-module-meta"><span>{{ module.stages.length }} lições</span><span>{{ module.quiz.length }} perguntas</span><span>{{ module.activities?.length ?? 0 }} atividades</span><span>{{ module.resources?.length ?? 0 }} materiais</span></div>
+                <div class="teacher-card-actions"><button class="teacher-small-button" (click)="editModule(module)">Editar conteúdo</button><button class="teacher-secondary-button" (click)="togglePublication(module)">{{ module.published === false ? 'Publicar' : 'Despublicar' }}</button>@if (module.id > 5) {<button class="teacher-danger-button" (click)="deleteModule(module)">Excluir</button>}</div>
+              </article>
+            }
+          </div>
+        }
+
+        @if (teacherTab === 'editor' && editingModule; as draft) {
+          <div class="teacher-heading editor-heading"><div><span class="eyebrow">EDITOR DE CONTEÚDO</span><h2>{{ draft.id > 5 ? 'Novo módulo' : 'Editar módulo' }}</h2><p>As alterações ficam salvas neste navegador e podem ser publicadas para a área do estudante.</p></div><button class="teacher-secondary-button" type="button" (click)="cancelEditor()">← Voltar</button></div>
+          <form class="module-editor" (ngSubmit)="saveModule()">
+            <section class="editor-section">
+              <div class="editor-section-title"><span>01</span><div><h3>Identificação do módulo</h3><p>Defina a organização curricular e o objetivo do conteúdo.</p></div></div>
+              <div class="editor-grid">
+                <label class="editor-field wide">Título do módulo<input name="moduleTitle" [(ngModel)]="draft.title" placeholder="Ex.: Cultura, memória e identidade" required></label>
+                <label class="editor-field">Ano escolar<select name="moduleGrade" [(ngModel)]="draft.grade"><option>1º ano</option><option>2º ano</option><option>3º ano</option><option>4º ano</option><option>5º ano</option></select></label>
+                <label class="editor-field">Eixo temático<select name="moduleAxis" [(ngModel)]="draft.axis"><option>Diversidade Cultural</option><option>Lógica de Programação</option></select></label>
+                <label class="editor-field">Identificação curta<input name="moduleTag" [(ngModel)]="draft.tag" placeholder="Ex.: IDENTIDADE E DIVERSIDADE"></label>
+                <label class="editor-field">Tempo estimado<input name="moduleTime" [(ngModel)]="draft.time" placeholder="10 min"></label>
+                <label class="editor-field wide">Descrição<textarea name="moduleDescription" [(ngModel)]="draft.description" rows="3" placeholder="O que o estudante vai aprender?" required></textarea></label>
+                <label class="editor-check"><input type="checkbox" name="modulePublished" [(ngModel)]="draft.published"> Publicar este módulo na área do estudante</label>
+              </div>
+            </section>
+
+            <section class="editor-section">
+              <div class="editor-section-title"><span>02</span><div><h3>Lições e materiais de apoio</h3><p>Organize as explicações em etapas curtas e progressivas.</p></div><button class="teacher-secondary-button" type="button" (click)="addStage()">＋ Adicionar lição</button></div>
+              @for (stage of draft.stages; track $index; let stageIndex = $index) {
+                <article class="editor-item">
+                  <div class="editor-item-heading"><strong>Lição {{ stageIndex + 1 }}</strong><div><button type="button" class="icon-text-button" [disabled]="stageIndex === 0" (click)="moveStage(stageIndex, -1)">↑</button><button type="button" class="icon-text-button" [disabled]="stageIndex === draft.stages.length - 1" (click)="moveStage(stageIndex, 1)">↓</button><button type="button" class="icon-text-button danger" [disabled]="draft.stages.length === 1" (click)="removeStage(stageIndex)">Excluir</button></div></div>
+                  <label class="editor-field">Título da lição<input [name]="'stage-title-' + stageIndex" [(ngModel)]="stage.title" placeholder="Título curto"></label>
+                  <label class="editor-field">Explicação para o estudante<textarea [name]="'stage-body-' + stageIndex" [(ngModel)]="stage.body" rows="4" placeholder="Explique o conteúdo com linguagem adequada à faixa etária."></textarea></label>
+                  <label class="editor-field">Dica ou destaque (opcional)<textarea [name]="'stage-callout-' + stageIndex" [(ngModel)]="stage.callout" rows="2" placeholder="Uma ideia importante para lembrar..."></textarea></label>
+                </article>
+              }
+            </section>
+
+            <section class="editor-section">
+              <div class="editor-section-title"><span>03</span><div><h3>Questionário e respostas</h3><p>Monte perguntas, alternativas, gabarito e feedback explicativo.</p></div><button class="teacher-secondary-button" type="button" (click)="addQuestion()">＋ Adicionar pergunta</button></div>
+              @for (question of draft.quiz; track $index; let questionIndex = $index) {
+                <article class="editor-item question-editor">
+                  <div class="editor-item-heading"><strong>Pergunta {{ questionIndex + 1 }}</strong><div><button type="button" class="icon-text-button" [disabled]="questionIndex === 0" (click)="moveQuestion(questionIndex, -1)">↑</button><button type="button" class="icon-text-button" [disabled]="questionIndex === draft.quiz.length - 1" (click)="moveQuestion(questionIndex, 1)">↓</button><button type="button" class="icon-text-button danger" [disabled]="draft.quiz.length === 1" (click)="removeQuestion(questionIndex)">Excluir</button></div></div>
+                  <label class="editor-field">Enunciado<input [name]="'question-' + questionIndex" [(ngModel)]="question.q" placeholder="Digite a pergunta"></label>
+                  <div class="answer-options">
+                    @for (option of question.opts; track $index; let optionIndex = $index) {
+                      <label class="editor-field option-field"><span>Alternativa {{ 'ABCDE'[optionIndex] }}</span><div class="option-input-wrap"><input [name]="'option-' + questionIndex + '-' + optionIndex" [(ngModel)]="question.opts[optionIndex]" placeholder="Texto da alternativa"><button type="button" class="icon-text-button danger" [disabled]="question.opts.length <= 2" (click)="removeOption(question, optionIndex)">×</button></div></label>
+                    }
+                    <button type="button" class="add-option-button" [disabled]="question.opts.length >= 5" (click)="addOption(question)">＋ Adicionar alternativa</button>
+                  </div>
+                  <label class="editor-field">Resposta correta<select [name]="'correct-' + questionIndex" [(ngModel)]="question.a">@for (option of question.opts; track $index; let optionIndex = $index) {<option [ngValue]="optionIndex">{{ 'ABCDE'[optionIndex] }} — {{ option || 'Alternativa vazia' }}</option>}</select></label>
+                  <label class="editor-field">Explicação após responder<textarea [name]="'why-' + questionIndex" [(ngModel)]="question.why" rows="2" placeholder="Explique por que a resposta está correta e ajude a aprender com o erro."></textarea></label>
+                </article>
+              }
+              <div class="editor-hint">O estudante recebe feedback imediato. A aprovação do módulo continua exigindo pelo menos 75% de acertos.</div>
+            </section>
+
+            <section class="editor-section">
+              <div class="editor-section-title"><span>04</span><div><h3>Atividades complementares</h3><p>Proponha desafios, reflexões, criações e experiências colaborativas.</p></div><button class="teacher-secondary-button" type="button" (click)="addActivity()">＋ Nova atividade</button></div>
+              @for (activity of draft.activities ?? []; track activity.id; let activityIndex = $index) {
+                <article class="editor-item">
+                  <div class="editor-item-heading"><strong>Atividade {{ activityIndex + 1 }}</strong><button type="button" class="icon-text-button danger" (click)="removeActivity(activityIndex)">Excluir</button></div>
+                  <label class="editor-field">Título<input [name]="'activity-title-' + activityIndex" [(ngModel)]="activity.title" placeholder="Ex.: Crie uma sequência de comandos"></label>
+                  <label class="editor-field">Formato<select [name]="'activity-type-' + activityIndex" [(ngModel)]="activity.type"><option value="logic">Desafio de lógica</option><option value="reflection">Reflexão individual</option><option value="collaborative">Atividade colaborativa</option><option value="creative">Criação livre</option></select></label>
+                  <label class="editor-field">Orientações<textarea [name]="'activity-instructions-' + activityIndex" [(ngModel)]="activity.instructions" rows="3" placeholder="Explique como realizar a atividade."></textarea></label>
+                </article>
+              }
+              @if (!draft.activities?.length) {<p class="editor-empty">Nenhuma atividade complementar. Adicione uma proposta prática para ampliar a aprendizagem.</p>}
+            </section>
+
+            <section class="editor-section">
+              <div class="editor-section-title"><span>05</span><div><h3>Materiais multimídia</h3><p>Adicione links para vídeos, áudios, PDFs, imagens e recursos externos seguros.</p></div><button class="teacher-secondary-button" type="button" (click)="addResource()">＋ Adicionar material</button></div>
+              @for (resource of draft.resources ?? []; track resource.id; let resourceIndex = $index) {
+                <article class="editor-item resource-editor">
+                  <div class="editor-item-heading"><strong>Material {{ resourceIndex + 1 }}</strong><button type="button" class="icon-text-button danger" (click)="removeResource(resourceIndex)">Excluir</button></div>
+                  <label class="editor-field">Nome do material<input [name]="'resource-title-' + resourceIndex" [(ngModel)]="resource.title" placeholder="Ex.: Vídeo sobre culturas brasileiras"></label>
+                  <div class="editor-grid">
+                    <label class="editor-field">Tipo<select [name]="'resource-type-' + resourceIndex" [(ngModel)]="resource.type"><option value="video">Vídeo</option><option value="audio">Áudio</option><option value="pdf">PDF / e-book</option><option value="image">Imagem / infográfico</option><option value="link">Link externo</option></select></label>
+                    <label class="editor-field">URL<input [name]="'resource-url-' + resourceIndex" [(ngModel)]="resource.url" type="url" placeholder="https://..."></label>
+                  </div>
+                </article>
+              }
+              @if (!draft.resources?.length) {<p class="editor-empty">Nenhum material complementar adicionado.</p>}
+            </section>
+
+            <div class="editor-footer"><button type="button" class="teacher-secondary-button" (click)="cancelEditor()">Cancelar</button><button type="submit" class="teacher-primary">Salvar módulo</button></div>
+          </form>
+        }
+
+        @if (teacherTab === 'activities') {
+          <div class="teacher-heading"><div><span class="eyebrow">APRENDIZAGEM ATIVA</span><h2>Atividades cadastradas</h2><p>Visão consolidada das propostas práticas dos módulos.</p></div><button class="teacher-primary" (click)="createModule()">＋ Criar atividade</button></div>
+          @for (module of facade.allModules; track module.id) {
+            @for (activity of module.activities ?? []; track activity.id) {
+              <article class="teacher-activity-row"><span class="activity-type-icon">✎</span><div><strong>{{ activity.title }}</strong><p>{{ activity.instructions }}</p><small>{{ module.title }} · {{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Reflexão individual' : activity.type === 'collaborative' ? 'Colaborativa' : 'Criação livre' }}</small></div><button class="teacher-small-button" (click)="editModule(module)">Editar</button></article>
+            }
+          }
+          <div class="editor-hint">Para criar ou alterar uma atividade, abra o módulo correspondente. As atividades são exibidas na experiência do estudante.</div>
+        }
+
+        @if (teacherTab === 'reports') {
+          <div class="teacher-heading"><div><span class="eyebrow">ACOMPANHAMENTO DA APRENDIZAGEM</span><h2>Desempenho</h2><p>Indicadores disponíveis no protótipo atual.</p></div></div>
+          <div class="report-notice"><strong>Dados locais de demonstração</strong><p>Sem cadastro de estudantes ou servidor, este painel só consegue ler o progresso do estudante neste mesmo navegador. Relatórios individuais e coletivos reais dependem de autenticação e persistência no backend/Moodle.</p></div>
+          <div class="teacher-metrics"><article><span class="metric-icon green">✓</span><strong>{{ facade.completedCount() }}</strong><small>módulos concluídos neste navegador</small></article><article><span class="metric-icon yellow">★</span><strong>{{ facade.progress().stars }}</strong><small>estrelas conquistadas</small></article><article><span class="metric-icon blue">↗</span><strong>{{ facade.progressPercent() }}%</strong><small>da trilha publicada concluída</small></article></div>
+          <h3 class="teacher-subheading">Progresso por módulo</h3>
+          @for (module of facade.studentModules; track module.id) {
+            <div class="report-module"><div><strong>{{ module.title }}</strong><span>{{ facade.progress().completed.includes(module.id) ? 'Concluído' : module.id <= facade.progress().unlocked ? 'Disponível' : 'Bloqueado' }}</span></div><div class="goal-track"><i [style.width.%]="facade.progress().completed.includes(module.id) ? 100 : 0"></i></div></div>
+          }
+        }
+
+        @if (teacherTab === 'mediation') {
+          <div class="teacher-heading"><div><span class="eyebrow">CONVIVÊNCIA E SEGURANÇA</span><h2>Mediação pedagógica</h2><p>Espaço para acompanhar interações e orientar a convivência.</p></div></div>
+          <div class="mediation-card"><span class="mediation-icon">♡</span><h3>Fórum moderado</h3><p>O escopo prevê espaços de discussão para estudantes compartilharem experiências culturais e soluções de desafios, com mediação docente para promover um ambiente respeitoso e livre de discriminação.</p><strong>Integração ainda não conectada</strong><small>Esta versão não possui fórum, envio de postagens ou fila real de moderação. Essa etapa depende de backend ou integração com o Moodle.</small></div>
+          <div class="mediation-guidelines"><h3>Orientações de mediação</h3><ul><li>Intervir em mensagens ofensivas ou discriminatórias.</li><li>Estimular escuta, empatia e respeito às diferenças.</li><li>Evitar exposição pública de estudantes em situações sensíveis.</li><li>Orientar a turma para compartilhar experiências sem estereótipos.</li></ul></div>
+        }
+      </section>
+    </main>
+  }
+
+  @if (!isTeacher && facade.currentView() === 'lesson') {
     <main class="lesson-page">
       <button class="back-link" (click)="facade.navigate('home')">← VOLTAR À TRILHA</button>
       <div class="lesson-top"><div><span class="eyebrow">{{ facade.currentModule().tag }}</span><h1>{{ facade.currentModule().title }}</h1><p>{{ facade.currentModule().description }}</p></div><div class="lesson-mascot">✦</div></div>
       <div class="lesson-progress"><div><span>SEU PROGRESSO</span><strong>{{ facade.isQuizStage() ? 'Desafio final' : 'Lição ' + (facade.currentStage() + 1) + ' de ' + facade.currentModule().stages.length }}</strong></div><div class="progress-track"><i [style.width.%]="facade.isQuizStage() ? 100 : (facade.currentStage() + 1) / (facade.currentModule().stages.length + 1) * 100"></i></div></div>
       <div class="stage-nav">@for (stage of facade.currentModule().stages; track stage.title; let index = $index) {<button class="stage-pill" [class.active]="facade.currentStage() === index" [class.done]="facade.currentStage() > index" (click)="facade.setStage(index)">{{ index + 1 }}</button>}<button class="stage-pill quiz-stage" [class.active]="facade.isQuizStage()" (click)="facade.setStage('quiz')">★</button></div>
       @if (!facade.isQuizStage()) {
-        <article class="lesson-body"><span class="eyebrow">VAMOS DESCOBRIR</span><h2>{{ facade.currentModule().stages[facade.currentStage()].title }}</h2><p>{{ facade.currentModule().stages[facade.currentStage()].body }}</p>@if (facade.currentModule().stages[facade.currentStage()].callout) {<div class="lesson-callout">💡 {{ facade.currentModule().stages[facade.currentStage()].callout }}</div>}<p>Pense em como essa ideia aparece no seu dia a dia. Aprender também é observar, conversar e experimentar.</p></article>
+        <article class="lesson-body"><span class="eyebrow">VAMOS DESCOBRIR</span><h2>{{ facade.currentModule().stages[facade.currentStage()].title }}</h2><p>{{ facade.currentModule().stages[facade.currentStage()].body }}</p>@if (facade.currentModule().stages[facade.currentStage()].callout) {<div class="lesson-callout">💡 {{ facade.currentModule().stages[facade.currentStage()].callout }}</div>}<p>Pense em como essa ideia aparece no seu dia a dia. Aprender também é observar, conversar e experimentar.</p>
+          @if (facade.currentModule().activities?.length) {<div class="student-extra-section"><span class="eyebrow">MÃO NA MASSA</span><h3>Atividades deste módulo</h3>@for (activity of facade.currentModule().activities ?? []; track activity.id) {<article class="student-activity"><strong>{{ activity.title }}</strong><span>{{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Pense e reflita' : activity.type === 'collaborative' ? 'Faça em grupo' : 'Criação livre' }}</span><p>{{ activity.instructions }}</p></article>}</div>}
+          @if (facade.currentModule().resources?.length) {<div class="student-extra-section"><span class="eyebrow">PARA EXPLORAR</span><h3>Materiais complementares</h3>@for (resource of facade.currentModule().resources ?? []; track resource.id) {<a class="student-resource" [href]="resource.url" target="_blank" rel="noopener noreferrer"><span>{{ resource.type === 'video' ? '▶' : resource.type === 'audio' ? '♫' : resource.type === 'pdf' ? '▤' : resource.type === 'image' ? '▧' : '↗' }}</span><div><strong>{{ resource.title }}</strong><small>{{ resource.type === 'pdf' ? 'PDF / e-book' : resource.type === 'image' ? 'Imagem / infográfico' : resource.type === 'video' ? 'Vídeo' : resource.type === 'audio' ? 'Áudio' : 'Abrir recurso externo' }}</small></div></a>}</div>}
+        </article>
       } @else {
         <article class="lesson-body quiz-panel"><span class="eyebrow">DESAFIO FINAL</span><h2>Hora de testar o que aprendeu!</h2><p>Responda às perguntas. Você precisa acertar pelo menos 75% para desbloquear a próxima unidade.</p><div class="quiz-progress"><span>{{ facade.answeredCount() }} de {{ facade.currentModule().quiz.length }} respondidas</span><div><i [style.width.%]="facade.answeredCount() / facade.currentModule().quiz.length * 100"></i></div></div>
           @for (question of facade.currentModule().quiz; track question.q; let questionIndex = $index) {
