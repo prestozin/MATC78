@@ -207,7 +207,7 @@
         }
 
         @if (teacherTab === 'activities') {
-          <div class="teacher-heading"><div><span class="eyebrow">APRENDIZAGEM ATIVA</span><h2>Atividades cadastradas</h2><p>Visão consolidada das propostas práticas dos módulos.</p></div><button class="teacher-primary" (click)="createModule()">＋ Criar atividade</button></div>
+          <div class="teacher-heading"><div><span class="eyebrow">APRENDIZAGEM ATIVA</span><h2>Atividades cadastradas</h2><p>Visão consolidada das propostas práticas dos módulos.</p></div><button class="teacher-primary" (click)="createModule()">Escolher módulo</button></div>
           @for (module of facade.allModules; track module.id) {
             @for (activity of module.activities ?? []; track activity.id) {
               <article class="teacher-activity-row"><span class="activity-type-icon">✎</span><div><strong>{{ activity.title }}</strong><p>{{ activity.instructions }}</p><small>{{ module.title }} · {{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Reflexão individual' : activity.type === 'collaborative' ? 'Colaborativa' : 'Criação livre' }}</small></div><button class="teacher-small-button" (click)="editModule(module)">Editar</button></article>
