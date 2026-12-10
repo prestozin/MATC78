@@ -15,6 +15,22 @@ export interface QuizQuestion {
   why: string;
 }
 
+export type LearningActivityType = 'logic' | 'reflection' | 'collaborative' | 'creative';
+
+export interface LearningActivity {
+  id: string;
+  title: string;
+  type: LearningActivityType;
+  instructions: string;
+}
+
+export interface LearningResource {
+  id: string;
+  title: string;
+  type: 'video' | 'audio' | 'pdf' | 'image' | 'link';
+  url: string;
+}
+
 export interface LearningModule {
   id: number;
   title: string;
@@ -26,6 +42,11 @@ export interface LearningModule {
   time: string;
   stages: LearningStage[];
   quiz: QuizQuestion[];
+  axis?: 'Diversidade Cultural' | 'Lógica de Programação';
+  grade?: string;
+  published?: boolean;
+  activities?: LearningActivity[];
+  resources?: LearningResource[];
 }
 
 export interface LearningProgress {
