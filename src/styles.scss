@@ -416,3 +416,110 @@ body[data-theme='dark'] .teacher-module-copy small{color:#aab8c0}
 @media(max-width:900px){.activity-module-list,.metrics-module-list{grid-template-columns:1fr}}
 @media(max-width:620px){.teacher-metrics article{grid-template-columns:36px minmax(0,1fr);column-gap:8px;padding:12px 9px}.teacher-metrics .metric-icon{width:32px;height:32px;font-size:15px}.teacher-metrics article strong{font-size:22px}.teacher-metrics article small{font-size:10px}.activity-module-list,.metrics-module-list{gap:12px}.metrics-module-card{padding:15px}.metrics-counts{gap:5px}.metrics-counts>div{padding:9px 6px}.metrics-counts strong{font-size:18px}.metrics-counts span{font-size:9px}}
 body[data-theme='dark'] .metrics-counts>div{background:#263541}
+
+
+/* Mobile refinement for the teacher workspace and always-accessible theme control. */
+@media(max-width:900px){
+  .teacher-mode .teacher-layout{grid-template-columns:minmax(0,1fr);gap:18px;margin:22px auto}
+  .teacher-mode .teacher-sidebar{position:static;min-width:0}
+  .teacher-mode .teacher-main{width:100%}
+}
+@media(max-width:620px){
+  .teacher-mode .topbar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;
+    height:auto;min-height:0;padding:10px 14px;
+  }
+  .teacher-mode .brand{flex:0 0 auto;font-size:21px}
+  .teacher-mode .teacher-top-label{
+    display:block;flex:1 1 auto;min-width:0;font-size:9px;
+    letter-spacing:.7px;text-align:right;white-space:nowrap;
+  }
+  .teacher-mode .top-actions{
+    order:3;display:flex;flex:1 0 100%;width:100%;margin:0;
+    justify-content:space-between;gap:8px;
+  }
+  .teacher-mode .role-switch{font-size:12px;padding:9px 11px}
+  .teacher-mode .theme-switch{
+    display:flex;flex:0 0 auto;gap:3px;padding:3px;
+    border-width:1px;border-radius:10px;
+  }
+  .teacher-mode .theme-switch button{
+    display:grid;place-items:center;width:38px;height:34px;
+    font-size:17px;touch-action:manipulation;
+  }
+  .teacher-mode .avatar{width:34px;height:34px}
+  .teacher-mode .teacher-layout{
+    display:flex;flex-direction:column;gap:14px;
+    width:100%;margin:14px auto 28px;padding:0 12px;
+  }
+  .teacher-mode .teacher-sidebar{
+    display:flex;flex-direction:row;align-items:stretch;gap:7px;
+    width:100%;padding:9px;overflow-x:auto;overscroll-behavior-x:contain;
+    border-radius:14px;scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  .teacher-mode .teacher-sidebar>.eyebrow,
+  .teacher-mode .teacher-sidebar>h1,
+  .teacher-mode .teacher-sidebar>p,
+  .teacher-mode .teacher-sidebar-note{display:none}
+  .teacher-mode .teacher-sidebar>button{
+    display:flex;flex:0 0 auto;flex-direction:column;justify-content:center;
+    gap:5px;min-width:88px;min-height:66px;padding:8px 10px;
+    font-size:11px;line-height:1.2;text-align:center;white-space:nowrap;
+  }
+  .teacher-mode .teacher-sidebar>button span{
+    display:grid;width:25px;height:25px;font-size:15px;
+  }
+  .teacher-mode .teacher-main{min-width:0;width:100%}
+  .teacher-mode .teacher-heading{
+    align-items:stretch;gap:12px;margin:3px 0 17px;
+  }
+  .teacher-mode .teacher-heading>div{min-width:0}
+  .teacher-mode .teacher-heading h2{font-size:25px;line-height:1.2}
+  .teacher-mode .teacher-heading p{font-size:13px;line-height:1.5}
+  .teacher-mode .teacher-primary{width:100%;min-height:44px}
+  .teacher-mode .teacher-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:20px}
+  .teacher-mode .teacher-metrics article{
+    grid-template-columns:32px minmax(0,1fr);min-height:76px;
+    padding:10px 8px;column-gap:7px;
+  }
+  .teacher-mode .teacher-metrics .metric-icon{width:30px;height:30px;font-size:14px}
+  .teacher-mode .teacher-metrics article strong{font-size:21px}
+  .teacher-mode .teacher-metrics article small{font-size:10px;line-height:1.25}
+  .teacher-mode .teacher-section-heading{align-items:flex-start;gap:8px}
+  .teacher-mode .teacher-module-row{
+    display:grid;grid-template-columns:38px minmax(0,1fr);
+    gap:9px;padding:12px;
+  }
+  .teacher-mode .teacher-module-row .publish-state{grid-column:2;justify-self:start}
+  .teacher-mode .teacher-module-row .teacher-small-button{grid-column:1/-1;width:100%;min-height:40px}
+  .teacher-mode .teacher-module-copy{min-width:0;overflow-wrap:anywhere}
+  .teacher-mode .teacher-module-card{padding:14px;border-radius:14px}
+  .teacher-mode .teacher-module-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .teacher-mode .teacher-card-actions{display:grid;grid-template-columns:1fr;gap:8px}
+  .teacher-mode .teacher-card-actions>*{width:100%;min-height:40px}
+  .teacher-mode .activity-module-list,.teacher-mode .metrics-module-list{grid-template-columns:1fr}
+  .teacher-mode .metrics-counts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .teacher-mode .editor-section{padding:13px;border-radius:14px}
+  .teacher-mode .editor-section-title{gap:10px}
+  .teacher-mode .editor-section-title>div{min-width:0;flex:1 1 calc(100% - 52px)}
+  .teacher-mode .editor-section-title>button{margin:0 0 0 50px;width:calc(100% - 50px);min-height:40px}
+  .teacher-mode .editor-item{padding:12px}
+  .teacher-mode .editor-item-heading{gap:8px}
+  .teacher-mode .editor-item-heading>div{display:flex;gap:5px}
+  .teacher-mode .editor-item-heading .icon-text-button{min-width:34px;padding:6px}
+  .teacher-mode .editor-footer{position:static}
+  .teacher-mode .editor-footer>*{width:100%;min-height:44px}
+  .teacher-mode .teacher-activity-row{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px}
+  .teacher-mode .teacher-activity-row>div{min-width:0}
+  .teacher-mode .teacher-activity-row>button{grid-column:1/-1;width:100%;margin:0;min-height:40px}
+  .teacher-mode input,.teacher-mode textarea,.teacher-mode select{max-width:100%}
+}
+@media(min-width:621px) and (max-width:900px){
+  .teacher-mode .teacher-sidebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .teacher-mode .teacher-sidebar>.eyebrow,
+  .teacher-mode .teacher-sidebar>h1,
+  .teacher-mode .teacher-sidebar>p,
+  .teacher-mode .teacher-sidebar-note{grid-column:1/-1}
+  .teacher-mode .teacher-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
