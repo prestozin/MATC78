@@ -1,4 +1,4 @@
-<div class="app-shell">
+<div class="app-shell" [class.teacher-mode]="isTeacher">
   <header class="topbar">
     <a class="brand" href="#" (click)="$event.preventDefault(); isTeacher ? enterStudent() : facade.navigate('home')"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
     @if (!isTeacher) {
