@@ -90,7 +90,7 @@
         <button [class.active]="teacherTab === 'content' || teacherTab === 'editor'" (click)="teacherTab = 'content'"><span>▤</span> Módulos e trilhas</button>
         <button [class.active]="teacherTab === 'activities'" (click)="teacherTab = 'activities'"><span>✎</span> Atividades</button>
         <button [class.active]="teacherTab === 'reports'" (click)="teacherTab = 'reports'"><span>▥</span> Desempenho</button>
-        <button [class.active]="teacherTab === 'mediation'" (click)="teacherTab = 'mediation'"><span>♡</span> Mediação</button>
+        <button [class.active]="teacherTab === 'metrics'" (click)="teacherTab = 'metrics'"><span>▥</span> Métricas</button>
         <div class="teacher-sidebar-note"><strong>Ensinar também é acolher.</strong><span>Conteúdos que valorizam a diversidade e despertam a curiosidade.</span></div>
       </aside>
 
@@ -207,13 +207,26 @@
         }
 
         @if (teacherTab === 'activities') {
-          <div class="teacher-heading"><div><span class="eyebrow">APRENDIZAGEM ATIVA</span><h2>Atividades cadastradas</h2><p>Visão consolidada das propostas práticas dos módulos.</p></div><button class="teacher-primary" (click)="createModule()">Escolher módulo</button></div>
-          @for (module of facade.allModules; track module.id) {
-            @for (activity of module.activities ?? []; track activity.id) {
-              <article class="teacher-activity-row"><span class="activity-type-icon">✎</span><div><strong>{{ activity.title }}</strong><p>{{ activity.instructions }}</p><small>{{ module.title }} · {{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Reflexão individual' : activity.type === 'collaborative' ? 'Colaborativa' : 'Criação livre' }}</small></div><button class="teacher-small-button" (click)="editModule(module)">Editar</button></article>
+          <div class="teacher-heading"><div><span class="eyebrow">APRENDIZAGEM ATIVA</span><h2>Atividades e módulos</h2><p>Selecione um módulo existente para editar suas atividades, lições e materiais.</p></div><button class="teacher-primary" (click)="createModule()">＋ Novo módulo</button></div>
+          <div class="teacher-module-list activity-module-list">
+            @for (module of facade.allModules; track module.id) {
+              <article class="teacher-module-card activity-module-card">
+                <div class="teacher-module-card-top"><span class="teacher-module-number">{{ module.id }}</span><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span></div>
+                <div class="teacher-module-copy"><span class="unit-label">{{ module.axis ?? 'Eixo não definido' }} · {{ module.grade ?? 'Ano não definido' }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p></div>
+                <div class="teacher-module-meta"><span>{{ module.activities?.length ?? 0 }} atividades</span><span>{{ module.stages.length }} lições</span><span>{{ module.resources?.length ?? 0 }} materiais</span></div>
+                <div class="teacher-card-actions"><button class="teacher-small-button" (click)="editModule(module)">Editar atividades e conteúdo</button></div>
+                @if (module.activities?.length) {
+                  <div class="activity-preview-list">
+                    @for (activity of module.activities; track activity.id) {
+                      <div><strong>{{ activity.title }}</strong><small>{{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Reflexão individual' : activity.type === 'collaborative' ? 'Atividade colaborativa' : 'Criação livre' }}</small></div>
+                    }
+                  </div>
+                } @else {
+                  <p class="editor-empty activity-empty">Este módulo ainda não possui atividades complementares.</p>
+                }
+              </article>
             }
-          }
-          <div class="editor-hint">Para criar ou alterar uma atividade, abra o módulo correspondente. As atividades são exibidas na experiência do estudante.</div>
+          </div>
         }
 
         @if (teacherTab === 'reports') {
@@ -226,10 +239,30 @@
           }
         }
 
-        @if (teacherTab === 'mediation') {
-          <div class="teacher-heading"><div><span class="eyebrow">CONVIVÊNCIA E SEGURANÇA</span><h2>Mediação pedagógica</h2><p>Espaço para acompanhar interações e orientar a convivência.</p></div></div>
-          <div class="mediation-card"><span class="mediation-icon">♡</span><h3>Fórum moderado</h3><p>O escopo prevê espaços de discussão para estudantes compartilharem experiências culturais e soluções de desafios, com mediação docente para promover um ambiente respeitoso e livre de discriminação.</p><strong>Integração ainda não conectada</strong><small>Esta versão não possui fórum, envio de postagens ou fila real de moderação. Essa etapa depende de backend ou integração com o Moodle.</small></div>
-          <div class="mediation-guidelines"><h3>Orientações de mediação</h3><ul><li>Intervir em mensagens ofensivas ou discriminatórias.</li><li>Estimular escuta, empatia e respeito às diferenças.</li><li>Evitar exposição pública de estudantes em situações sensíveis.</li><li>Orientar a turma para compartilhar experiências sem estereótipos.</li></ul></div>
+        @if (teacherTab === 'metrics') {
+          <div class="teacher-heading"><div><span class="eyebrow">VISÃO DA TURMA</span><h2>Métricas de aprendizagem</h2><p>Acompanhe participação, conclusão e desempenho por módulo.</p></div></div>
+          <div class="report-notice metrics-demo-notice"><strong>Dados fictícios para demonstração</strong><p>Os números abaixo são ilustrativos e não representam estudantes reais. Métricas reais exigirão contas individuais e armazenamento centralizado.</p></div>
+          <div class="teacher-metrics metrics-summary">
+            <article><span class="metric-icon green">♙</span><strong>{{ demoTotalStudents }}</strong><small>alunos na turma</small></article>
+            <article><span class="metric-icon blue">▤</span><strong>{{ demoTotalEnrollments }}</strong><small>matrículas em módulos</small></article>
+            <article><span class="metric-icon yellow">✓</span><strong>{{ demoTotalCompletions }}</strong><small>conclusões registradas</small></article>
+            <article><span class="metric-icon purple">★</span><strong>{{ demoAveragePerformance }}%</strong><small>desempenho médio</small></article>
+          </div>
+          <div class="teacher-section-heading"><div><h3>Participação por módulo</h3><p>Alunos inscritos, módulos concluídos e média de acertos.</p></div></div>
+          <div class="metrics-module-list">
+            @for (metric of demoModuleMetrics; track metric.moduleId) {
+              <article class="metrics-module-card">
+                <div class="metrics-module-heading"><div><span class="unit-label">MÓDULO {{ metric.moduleId }}</span><h3>{{ metric.title }}</h3></div><strong>{{ metric.performance }}% <small>média</small></strong></div>
+                <div class="metrics-counts">
+                  <div><strong>{{ metric.students }}</strong><span>alunos inscritos</span></div>
+                  <div><strong>{{ metric.completed }}</strong><span>concluíram</span></div>
+                  <div><strong>{{ metric.inProgress }}</strong><span>em andamento</span></div>
+                </div>
+                <div class="metrics-progress-label"><span>Taxa de conclusão</span><strong>{{ metric.completionRate }}%</strong></div>
+                <div class="goal-track"><i [style.width.%]="metric.completionRate"></i></div>
+              </article>
+            }
+          </div>
         }
       </section>
     </main>
