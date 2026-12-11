@@ -24,7 +24,7 @@
           </button>
           @if (showProfileMenu) {
             <div class="profile-dropdown">
-              <div class="profile-dropdown-heading"><strong>Trocar perfil</strong><small>Ambientes de demonstração</small></div>
+              <div class="profile-dropdown-heading"><strong>Trocar perfil</strong><small>Perfis de acesso</small></div>
               <button [class.selected]="activeProfile === 'admin'" (click)="switchProfile('admin')"><span class="profile-role-icon admin-icon">A</span><span><strong>Administrador</strong><small>Gestão da plataforma</small></span>@if (activeProfile === 'admin') {<b>✓</b>}</button>
               <button [class.selected]="activeProfile === 'teacher'" (click)="switchProfile('teacher')"><span class="profile-role-icon teacher-icon">P</span><span><strong>Professor</strong><small>Conteúdos e aprendizagem</small></span>@if (activeProfile === 'teacher') {<b>✓</b>}</button>
               <button [class.selected]="activeProfile === 'student'" (click)="switchProfile('student')"><span class="profile-role-icon student-icon">A</span><span><strong>Aluno</strong><small>Jornada de aprendizagem</small></span>@if (activeProfile === 'student') {<b>✓</b>}</button>
@@ -82,7 +82,7 @@
   @if (!isLogin && isAdmin && activeSection === 'app' && facade.currentView() !== 'teacher') {
     <main class="admin-layout">
       <aside class="admin-sidebar"><span class="eyebrow">GESTÃO DA PLATAFORMA</span><h1>Painel administrativo</h1><p>Gerencie pessoas, conteúdos e acompanhe as atividades do ambiente.</p>
-        <details class="mobile-section-menu"><summary><span>{{ adminTab === 'overview' ? 'Visão geral' : adminTab === 'users' ? 'Usuários' : adminTab === 'content' ? 'Conteúdos' : 'Logs do sistema' }}</span><b>⌄</b></summary><div class="mobile-section-options">
+        <details class="mobile-section-menu"><summary><span>{{ adminTab === 'overview' ? 'Visão geral' : adminTab === 'users' ? 'Usuários' : adminTab === 'content' ? 'Conteúdos' : adminTab === 'metrics' ? 'Métricas' : 'Logs do sistema' }}</span><b>⌄</b></summary><div class="mobile-section-options">
           <button [class.active]="adminTab === 'overview'" (click)="adminTab = 'overview'">⌂ <span>Visão geral</span></button>
           <button [class.active]="adminTab === 'users'" (click)="adminTab = 'users'">♙ <span>Usuários</span></button>
           <button [class.active]="adminTab === 'content'" (click)="adminTab = 'content'">▤ <span>Conteúdos</span></button>
@@ -120,7 +120,7 @@
                   <div><strong>{{ item.enrolled }}</strong><small>alunos acompanhados</small></div>
                   <div><strong>{{ item.completed }}</strong><small>módulos concluídos</small></div>
                   <div><strong>{{ item.passed }}</strong><small>aprovações</small></div>
-                  <div><strong>{{ item.failed }}</strong><small>reprovações</small></div>
+                  <div><strong>{{ item.failed }}</strong><small>reprovações · {{ item.failRate }}%</small></div>
                 </div>
                 <div class="metrics-progress-label"><span>Taxa de aprovação</span><strong>{{ item.passRate }}%</strong></div><div class="goal-track"><i [style.width.%]="item.passRate"></i></div>
                 <div class="admin-teacher-module-list"><strong>Conteúdos sob responsabilidade</strong>@for (module of item.modules; track module.id) {<span>{{ module.title }}</span>} @if (!item.modules.length) {<small>Nenhum conteúdo atribuído ainda.</small>}</div>
@@ -228,7 +228,7 @@
             <article><span class="metric-icon green">▤</span><strong>{{ facade.allModules.length }}</strong><small>módulos cadastrados</small></article>
             <article><span class="metric-icon blue">◉</span><strong>{{ facade.studentModules.length }}</strong><small>módulos publicados</small></article>
             <article><span class="metric-icon yellow">✎</span><strong>{{ totalActivities }}</strong><small>atividades cadastradas</small></article>
-            <article><span class="metric-icon purple">★</span><strong>{{ facade.completedCount() }}</strong><small>conclusões neste navegador</small></article>
+            <article><span class="metric-icon purple">★</span><strong>{{ facade.completedCount() }}</strong><small>módulos concluídos</small></article>
           </div>
           <div class="teacher-section-heading"><div><h3>Conteúdo recente</h3><p>Edite módulos, lições, avaliações e materiais.</p></div><button class="teacher-text-button" (click)="teacherTab = 'content'">Ver todos →</button></div>
           <div class="teacher-module-list">
@@ -236,7 +236,7 @@
               <article class="teacher-module-row"><span class="teacher-module-number">{{ module.id }}</span><div class="teacher-module-copy"><strong>{{ module.title }}</strong><small>{{ module.axis ?? 'Eixo não definido' }} · {{ module.grade ?? 'Ano não definido' }}</small></div><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span><button class="teacher-small-button" (click)="editModule(module)">Editar</button></article>
             }
           </div>
-          <p class="local-data-note">Protótipo local: indicadores de desempenho representam apenas o progresso salvo neste navegador, não dados de uma turma real.</p>
+          
         }
 
         @if (teacherTab === 'content') {
@@ -357,9 +357,8 @@
         }
 
         @if (teacherTab === 'reports') {
-          <div class="teacher-heading"><div><span class="eyebrow">ACOMPANHAMENTO DA APRENDIZAGEM</span><h2>Desempenho</h2><p>Indicadores disponíveis no protótipo atual.</p></div></div>
-          <div class="report-notice"><strong>Dados locais de demonstração</strong><p>Sem cadastro de estudantes ou servidor, este painel só consegue ler o progresso do estudante neste mesmo navegador. Relatórios individuais e coletivos reais dependem de autenticação e persistência no backend/Moodle.</p></div>
-          <div class="teacher-metrics"><article><span class="metric-icon green">✓</span><strong>{{ facade.completedCount() }}</strong><small>módulos concluídos neste navegador</small></article><article><span class="metric-icon yellow">★</span><strong>{{ facade.progress().stars }}</strong><small>estrelas conquistadas</small></article><article><span class="metric-icon blue">↗</span><strong>{{ facade.progressPercent() }}%</strong><small>da trilha publicada concluída</small></article></div>
+          <div class="teacher-heading"><div><span class="eyebrow">ACOMPANHAMENTO DA APRENDIZAGEM</span><h2>Desempenho</h2><p>Acompanhe o avanço nas atividades e módulos.</p></div></div>
+          <div class="teacher-metrics"><article><span class="metric-icon green">✓</span><strong>{{ facade.completedCount() }}</strong><small>módulos concluídos</small></article><article><span class="metric-icon yellow">★</span><strong>{{ facade.progress().stars }}</strong><small>estrelas conquistadas</small></article><article><span class="metric-icon blue">↗</span><strong>{{ facade.progressPercent() }}%</strong><small>da trilha publicada concluída</small></article></div>
           <h3 class="teacher-subheading">Progresso por módulo</h3>
           @for (module of facade.studentModules; track module.id) {
             <div class="report-module"><div><strong>{{ module.title }}</strong><span>{{ facade.progress().completed.includes(module.id) ? 'Concluído' : module.id <= facade.progress().unlocked ? 'Disponível' : 'Bloqueado' }}</span></div><div class="goal-track"><i [style.width.%]="facade.progress().completed.includes(module.id) ? 100 : 0"></i></div></div>
@@ -368,7 +367,7 @@
 
         @if (teacherTab === 'metrics') {
           <div class="teacher-heading"><div><span class="eyebrow">VISÃO DA TURMA</span><h2>Métricas de aprendizagem</h2><p>Acompanhe participação, conclusão e desempenho por módulo.</p></div></div>
-          <div class="report-notice metrics-demo-notice"><strong>Dados fictícios para demonstração</strong><p>Os números abaixo são ilustrativos e não representam estudantes reais. Métricas reais exigirão contas individuais e armazenamento centralizado.</p></div>
+          
           <div class="teacher-metrics metrics-summary">
             <article><span class="metric-icon green">♙</span><strong>{{ demoTotalStudents }}</strong><small>alunos na turma</small></article>
             <article><span class="metric-icon blue">▤</span><strong>{{ demoTotalEnrollments }}</strong><small>matrículas em módulos</small></article>
