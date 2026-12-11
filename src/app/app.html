@@ -15,7 +15,7 @@
         </nav>
       }
       <div class="top-actions">
-        @if (!isAdmin && isTeacher) { <button class="role-switch" (click)="openForum()">Fórum da comunidade</button> }
+        @if (isAdmin || isTeacher) { <button class="role-switch" (click)="openForum()">Fórum da comunidade</button> }
         @if (!isAdmin && !isTeacher) { <div class="streak"><span>★</span><strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div> }
         <div class="theme-switch" aria-label="Tema"><button [class.active]="facade.theme() === 'light'" (click)="facade.toggleTheme('light')" aria-label="Tema claro">☀</button><button [class.active]="facade.theme() === 'dark'" (click)="facade.toggleTheme('dark')" aria-label="Tema escuro">☾</button></div>
         <div class="profile-menu-wrap">
