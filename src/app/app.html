@@ -79,7 +79,7 @@
     </main>
   }
 
-  @if (!isLogin && isAdmin && activeSection === 'app') {
+  @if (!isLogin && isAdmin && activeSection === 'app' && facade.currentView() !== 'teacher') {
     <main class="admin-layout">
       <aside class="admin-sidebar"><span class="eyebrow">GESTÃO DA PLATAFORMA</span><h1>Painel administrativo</h1><p>Gerencie pessoas, conteúdos e acompanhe as atividades do ambiente.</p>
         <button [class.active]="adminTab === 'overview'" (click)="adminTab = 'overview'"><span>⌂</span> Visão geral</button>
@@ -100,8 +100,8 @@
           <div class="admin-table-wrap"><div class="admin-table-title"><h3>Pessoas cadastradas</h3><span>{{ simulatedUsers.length }} pessoas</span></div><table class="admin-table"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Ação</th></tr></thead><tbody>@for (user of simulatedUsers; track user.id) {<tr><td><strong>{{ user.name }}</strong><small>{{ user.createdAt }}</small></td><td>{{ user.email }}</td><td>{{ user.role === 'teacher' ? 'Professor' : 'Aluno' }}</td><td><span class="publish-state">{{ user.status }}</span></td><td><button class="teacher-danger-button" (click)="removeUser(user.id)">Remover</button></td></tr>}</tbody></table></div>
         }
         @if (adminTab === 'content') {
-          <div class="teacher-heading"><div><span class="eyebrow">CURADORIA PEDAGÓGICA</span><h2>Administração de conteúdo</h2><p>Revise, edite e publique os módulos disponíveis na plataforma.</p></div><button class="teacher-primary" (click)="createModule(); isAdmin = false; isTeacher = true">＋ Criar módulo</button></div>
-          <div class="admin-content-list">@for (module of facade.allModules; track module.id) {<article class="teacher-module-card"><div class="teacher-module-card-top"><span class="teacher-module-number">{{ module.id }}</span><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span></div><div class="teacher-module-copy"><h3>{{ module.title }}</h3><p>{{ module.description }}</p></div><div class="teacher-module-meta"><span>{{ module.stages.length }} lições</span><span>{{ module.quiz.length }} perguntas</span><span>{{ module.activities?.length ?? 0 }} atividades</span></div><div class="teacher-card-actions"><button class="teacher-small-button" (click)="editModule(module); isAdmin = false; isTeacher = true">Editar conteúdo</button><button class="teacher-secondary-button" (click)="togglePublication(module)"> {{ module.published === false ? 'Publicar' : 'Despublicar' }} </button></div></article>}</div>
+          <div class="teacher-heading"><div><span class="eyebrow">CURADORIA PEDAGÓGICA</span><h2>Administração de conteúdo</h2><p>Revise, edite e publique os módulos disponíveis na plataforma.</p></div><button class="teacher-primary" (click)="openAdminCreateModule()">＋ Criar módulo</button></div>
+          <div class="admin-content-list">@for (module of facade.allModules; track module.id) {<article class="teacher-module-card"><div class="teacher-module-card-top"><span class="teacher-module-number">{{ module.id }}</span><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span></div><div class="teacher-module-copy"><h3>{{ module.title }}</h3><p>{{ module.description }}</p></div><div class="teacher-module-meta"><span>{{ module.stages.length }} lições</span><span>{{ module.quiz.length }} perguntas</span><span>{{ module.activities?.length ?? 0 }} atividades</span></div><div class="teacher-card-actions"><button class="teacher-small-button" (click)="openAdminEditModule(module)">Editar conteúdo</button><button class="teacher-secondary-button" (click)="togglePublication(module)"> {{ module.published === false ? 'Publicar' : 'Despublicar' }} </button></div></article>}</div>
         }
         @if (adminTab === 'logs') {
           <div class="teacher-heading"><div><span class="eyebrow">AUDITORIA E MONITORAMENTO</span><h2>Logs do sistema</h2><p>Histórico das ações realizadas no ambiente demonstrativo.</p></div></div>
@@ -174,7 +174,7 @@
   }
 
  
-  @if (!isLogin && !isAdmin && activeSection === 'app' && isTeacher && facade.currentView() === 'teacher') {
+  @if (!isLogin && activeSection === 'app' && (isTeacher || isAdmin) && facade.currentView() === 'teacher') {
     <main class="teacher-layout">
       <aside class="teacher-sidebar">
         <span class="eyebrow">ESPAÇO PEDAGÓGICO</span>
