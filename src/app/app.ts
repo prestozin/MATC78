@@ -24,6 +24,7 @@ export class App {
   newUserRole: 'teacher' | 'student' = 'student';
   forumTitle = '';
   forumBody = '';
+  replyInputs: Record<string, string> = {};
   forumPosts: Array<{id:string;title:string;body:string;author:string;role:string;category:string;createdAt:string;replies:Array<{id:string;author:string;body:string;createdAt:string}>}> = this.loadLocal('ediverso-forum', [
     {id:'forum-1',title:'Como trabalhar diversidade cultural em sala?',body:'Quais atividades vocês utilizam para abordar diferentes culturas de forma acolhedora com as crianças?',author:'Prof. Marina',role:'Professor',category:'Práticas pedagógicas',createdAt:'Hoje · 09:20',replies:[{id:'reply-1',author:'Prof. João',body:'Tenho utilizado rodas de conversa e histórias de diferentes regiões do Brasil.',createdAt:'Hoje · 10:05'}]},
     {id:'forum-2',title:'Compartilhando uma conquista da turma',body:'Meus alunos criaram uma sequência de comandos para ensinar um personagem a chegar até a escola. Foi muito divertido!',author:'Prof. Rafael',role:'Professor',category:'Lógica e tecnologia',createdAt:'Ontem · 15:40',replies:[]}
@@ -288,11 +289,13 @@ export class App {
     this.facade.saveModule(this.editingModule);
     this.editingModule = null;
     this.teacherTab = 'content';
+    if (this.isAdmin) this.facade.navigate('home');
   }
 
   cancelEditor(): void {
     this.editingModule = null;
     this.teacherTab = 'content';
+    if (this.isAdmin) this.facade.navigate('home');
   }
 
   addStage(): void {
