@@ -1,24 +1,118 @@
 <div class="app-shell" [class.teacher-mode]="isTeacher">
-  <header class="topbar">
-    <a class="brand" href="#" (click)="$event.preventDefault(); isTeacher ? enterStudent() : facade.navigate('home')"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
-    @if (!isTeacher) {
-      <nav class="top-nav" aria-label="Navegação do estudante">
-        <button [class.active]="facade.currentView() === 'home' || facade.currentView() === 'lesson'" (click)="facade.navigate('home')">Aprender</button>
-        <button [class.active]="facade.currentView() === 'journey'" (click)="facade.navigate('journey')">Jornada</button>
-        <button [class.active]="facade.currentView() === 'achievements'" (click)="facade.navigate('achievements')">Conquistas</button>
-      </nav>
-    } @else {
-      <div class="teacher-top-label">PAINEL DO PROFESSOR</div>
-    }
-    <div class="top-actions">
-      <button class="role-switch" (click)="isTeacher ? enterStudent() : enterTeacher()">{{ isTeacher ? 'Área do estudante' : 'Área do professor' }}</button>
-      @if (!isTeacher) { <div class="streak"><span>🔥</span><strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div> }
-      <div class="theme-switch" aria-label="Tema"><button [class.active]="facade.theme() === 'light'" (click)="facade.toggleTheme('light')" aria-label="Tema claro">☀</button><button [class.active]="facade.theme() === 'dark'" (click)="facade.toggleTheme('dark')" aria-label="Tema escuro">☾</button></div>
-      <div class="avatar">A</div>
-    </div>
-  </header>
+  @if (!isLogin) {
+    <header class="topbar">
+      <a class="brand" href="#" (click)="$event.preventDefault(); backToWorkspace()"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
+      @if (isAdmin) {
+        <div class="teacher-top-label">PAINEL DO ADMINISTRADOR</div>
+      } @else if (isTeacher) {
+        <div class="teacher-top-label">PAINEL DO PROFESSOR</div>
+      } @else {
+        <nav class="top-nav" aria-label="Navegação do estudante">
+          <button [class.active]="facade.currentView() === 'home' || facade.currentView() === 'lesson'" (click)="activeSection = 'app'; facade.navigate('home')">Aprender</button>
+          <button [class.active]="facade.currentView() === 'journey'" (click)="activeSection = 'app'; facade.navigate('journey')">Jornada</button>
+          <button [class.active]="facade.currentView() === 'achievements'" (click)="activeSection = 'app'; facade.navigate('achievements')">Conquistas</button>
+          <button [class.active]="activeSection === 'forum'" (click)="openForum()">Fórum</button>
+        </nav>
+      }
+      <div class="top-actions">
+        @if (!isAdmin && isTeacher) { <button class="role-switch" (click)="openForum()">Fórum da comunidade</button> }
+        @if (!isAdmin && !isTeacher) { <div class="streak"><span>★</span><strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div> }
+        <div class="theme-switch" aria-label="Tema"><button [class.active]="facade.theme() === 'light'" (click)="facade.toggleTheme('light')" aria-label="Tema claro">☀</button><button [class.active]="facade.theme() === 'dark'" (click)="facade.toggleTheme('dark')" aria-label="Tema escuro">☾</button></div>
+        <div class="profile-menu-wrap">
+          <button class="profile-trigger" type="button" [attr.aria-expanded]="showProfileMenu" (click)="showProfileMenu = !showProfileMenu">
+            <span class="avatar">{{ activeUserName.charAt(0).toUpperCase() }}</span><span class="profile-trigger-copy"><strong>{{ activeUserName }}</strong><small>{{ profileLabel(activeProfile) }}</small></span><span class="profile-chevron">⌄</span>
+          </button>
+          @if (showProfileMenu) {
+            <div class="profile-dropdown">
+              <div class="profile-dropdown-heading"><strong>Trocar perfil</strong><small>Ambientes de demonstração</small></div>
+              <button [class.selected]="activeProfile === 'admin'" (click)="switchProfile('admin')"><span class="profile-role-icon admin-icon">A</span><span><strong>Administrador</strong><small>Gestão da plataforma</small></span>@if (activeProfile === 'admin') {<b>✓</b>}</button>
+              <button [class.selected]="activeProfile === 'teacher'" (click)="switchProfile('teacher')"><span class="profile-role-icon teacher-icon">P</span><span><strong>Professor</strong><small>Conteúdos e aprendizagem</small></span>@if (activeProfile === 'teacher') {<b>✓</b>}</button>
+              <button [class.selected]="activeProfile === 'student'" (click)="switchProfile('student')"><span class="profile-role-icon student-icon">A</span><span><strong>Aluno</strong><small>Jornada de aprendizagem</small></span>@if (activeProfile === 'student') {<b>✓</b>}</button>
+              <div class="profile-dropdown-footer"><button type="button" (click)="facade.showToast('As configurações da conta serão integradas em uma versão com autenticação.'); showProfileMenu = false">Configurações</button><button type="button" (click)="logout()">Sair</button></div>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+  }
 
-  @if (facade.currentView() === 'home' || facade.currentView() === 'journey') {
+  @if (isLogin) {
+    <main class="login-screen">
+      <section class="login-visual">
+        <a class="brand login-brand" href="#"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
+        <div class="login-visual-copy"><span class="eyebrow">APRENDER, RESPEITAR E TRANSFORMAR</span><h1>Um mundo de descobertas começa aqui.</h1><p>Uma jornada de aprendizagem que celebra a diversidade, desperta a curiosidade e transforma conhecimento em possibilidades.</p><div class="login-illustration"><div class="login-orbit orbit-one"></div><div class="login-orbit orbit-two"></div><div class="login-hero-mascot"><span>✦</span><b>☺</b></div><i class="login-star star-one">✦</i><i class="login-star star-two">✧</i><i class="login-star star-three">✳</i></div></div>
+        <small class="login-visual-footer">EDIVERSO · EDUCAÇÃO PARA TODOS</small>
+      </section>
+      <section class="login-panel">
+        <div class="login-card">
+          <span class="eyebrow">BEM-VINDO(A) DE VOLTA</span><h2>Acesse sua conta</h2><p>Entre no ambiente de aprendizagem do Ediverso.</p>
+          <label class="login-field">Nome de exibição<input [value]="loginName" (input)="loginName = $any($event.target).value" placeholder="Como podemos chamar você?"></label>
+          <label class="login-field">Perfil de acesso<select [value]="loginRole" (change)="loginRole = $any($event.target).value"><option value="student">Aluno</option><option value="teacher">Professor</option><option value="admin">Administrador</option></select></label>
+          <button class="login-submit" (click)="loginAs(loginRole)">Entrar no Ediverso <span>→</span></button>
+          <div class="login-demo-note"><strong>Ambiente demonstrativo</strong><span>Não é necessário informar senha. Escolha um perfil para explorar as funcionalidades.</span></div>
+        </div>
+      </section>
+    </main>
+  }
+
+  @if (!isLogin && activeSection === 'forum') {
+    <main class="forum-page">
+      <div class="forum-heading"><div><span class="eyebrow">COMUNIDADE EDIVERSO</span><h1>Fórum de aprendizagem</h1><p>Compartilhe ideias, tire dúvidas e troque experiências com a comunidade.</p></div><span class="forum-community-count">{{ forumPosts.length }} discussões</span></div>
+      <section class="forum-composer">
+        <div class="forum-composer-heading"><span class="forum-avatar">{{ activeUserName.charAt(0).toUpperCase() }}</span><div><strong>Comece uma conversa</strong><small>Publicando como {{ activeUserName }} · {{ profileLabel(activeProfile) }}</small></div></div>
+        <label class="login-field">Título da discussão<input [value]="forumTitle" (input)="forumTitle = $any($event.target).value" placeholder="Qual assunto você quer compartilhar?"></label>
+        <label class="login-field">Mensagem<textarea rows="3" [value]="forumBody" (input)="forumBody = $any($event.target).value" placeholder="Escreva sua pergunta, ideia ou experiência..."></textarea></label>
+        <div class="forum-composer-footer"><select [value]="forumCategory" (change)="forumCategory = $any($event.target).value"><option>Todos</option><option>Práticas pedagógicas</option><option>Lógica e tecnologia</option><option>Diversidade e inclusão</option><option>Geral</option></select><button class="teacher-primary" (click)="publishForumPost()">Publicar discussão</button></div>
+      </section>
+      <div class="forum-content">
+        <aside class="forum-filters"><strong>Assuntos</strong>@for (category of ['Todos','Práticas pedagógicas','Lógica e tecnologia','Diversidade e inclusão','Geral']; track category) {<button [class.active]="forumCategory === category" (click)="forumCategory = category">{{ category }}</button>}<div class="forum-guideline"><strong>Convivência respeitosa</strong><p>Este é um espaço de troca. Escute, acolha diferentes perspectivas e mantenha o respeito.</p></div></aside>
+        <section class="forum-discussions">
+          @for (post of filteredForumPosts; track post.id) {
+            <article class="forum-post"><div class="forum-post-top"><span class="forum-category">{{ post.category }}</span><small>{{ post.createdAt }}</small></div><h2>{{ post.title }}</h2><p class="forum-post-body">{{ post.body }}</p><div class="forum-author"><span class="forum-avatar">{{ post.author.charAt(0) }}</span><span><strong>{{ post.author }}</strong><small>{{ post.role }}</small></span><span class="forum-reply-count">{{ post.replies.length }} respostas</span></div>
+              @if (post.replies.length) {<div class="forum-replies">@for (reply of post.replies; track reply.id) {<div class="forum-reply"><span class="forum-avatar small-avatar">{{ reply.author.charAt(0) }}</span><div><strong>{{ reply.author }}</strong><p>{{ reply.body }}</p><small>{{ reply.createdAt }}</small></div></div>}</div>}
+              <form class="forum-reply-form" (submit)="$event.preventDefault(); replyToPost(post.id, replyInputs[post.id] ?? ''); replyInputs[post.id] = ''"><input [value]="replyInputs[post.id] ?? ''" (input)="replyInputs[post.id] = $any($event.target).value" placeholder="Escreva uma resposta..." aria-label="Escreva uma resposta"><button type="submit">Responder</button></form>
+            </article>
+          } @empty {<div class="forum-empty"><strong>Nenhuma discussão por aqui ainda.</strong><p>Seja a primeira pessoa a compartilhar uma ideia!</p></div>}
+        </section>
+      </div>
+      <button class="forum-back-link" (click)="backToWorkspace()">← Voltar ao meu ambiente</button>
+    </main>
+  }
+
+  @if (!isLogin && isAdmin && activeSection === 'app') {
+    <main class="admin-layout">
+      <aside class="admin-sidebar"><span class="eyebrow">GESTÃO DA PLATAFORMA</span><h1>Painel administrativo</h1><p>Gerencie pessoas, conteúdos e acompanhe as atividades do ambiente.</p>
+        <button [class.active]="adminTab === 'overview'" (click)="adminTab = 'overview'"><span>⌂</span> Visão geral</button>
+        <button [class.active]="adminTab === 'users'" (click)="adminTab = 'users'"><span>♙</span> Usuários</button>
+        <button [class.active]="adminTab === 'content'" (click)="adminTab = 'content'"><span>▤</span> Conteúdos</button>
+        <button [class.active]="adminTab === 'logs'" (click)="adminTab = 'logs'"><span>◷</span> Logs do sistema</button>
+        <div class="admin-sidebar-note"><strong>Ambiente de demonstração</strong><span>Cadastros, publicações e registros ficam salvos neste navegador.</span></div>
+      </aside>
+      <section class="admin-main">
+        @if (adminTab === 'overview') {
+          <div class="teacher-heading"><div><span class="eyebrow">RESUMO EXECUTIVO</span><h2>Visão geral</h2><p>Uma visão rápida da atividade no Ediverso.</p></div><button class="teacher-primary" (click)="adminTab = 'users'">＋ Adicionar usuário</button></div>
+          <div class="admin-stat-grid"><article><span>♙</span><strong>{{ simulatedUsers.length }}</strong><small>usuários cadastrados</small></article><article><span>▤</span><strong>{{ facade.allModules.length }}</strong><small>módulos cadastrados</small></article><article><span>◷</span><strong>{{ systemLogs.length }}</strong><small>eventos registrados</small></article><article><span>◎</span><strong>{{ forumPosts.length }}</strong><small>discussões no fórum</small></article></div>
+          <div class="admin-overview-grid"><article class="admin-info-card"><h3>Usuários recentes</h3>@for (user of simulatedUsers.slice(0,4); track user.id) {<div class="admin-compact-row"><span class="profile-role-icon" [class.teacher-icon]="user.role === 'teacher'" [class.student-icon]="user.role === 'student'">{{ user.name.charAt(0) }}</span><span><strong>{{ user.name }}</strong><small>{{ user.role === 'teacher' ? 'Professor' : 'Aluno' }}</small></span><span class="publish-state">{{ user.status }}</span></div>}</article><article class="admin-info-card"><h3>Atividade recente</h3>@for (log of systemLogs.slice(0,4); track log.id) {<div class="admin-log-row"><strong>{{ log.action }}</strong><small>{{ log.actor }} · {{ log.time }}</small></div>}</article></div>
+        }
+        @if (adminTab === 'users') {
+          <div class="teacher-heading"><div><span class="eyebrow">PESSOAS E ACESSOS</span><h2>Usuários</h2><p>Adicione professores e estudantes ao ambiente demonstrativo.</p></div></div>
+          <form class="admin-create-user" (submit)="$event.preventDefault(); addUser()"><div><strong>Novo cadastro</strong><small>Os dados são armazenados localmente neste navegador.</small></div><label class="login-field">Nome completo<input [value]="newUserName" (input)="newUserName = $any($event.target).value" placeholder="Nome da pessoa" required></label><label class="login-field">E-mail<input type="email" [value]="newUserEmail" (input)="newUserEmail = $any($event.target).value" placeholder="nome@escola.edu.br" required></label><label class="login-field">Tipo de perfil<select [value]="newUserRole" (change)="newUserRole = $any($event.target).value"><option value="student">Aluno</option><option value="teacher">Professor</option></select></label><button type="submit" class="teacher-primary">＋ Adicionar pessoa</button></form>
+          <div class="admin-table-wrap"><div class="admin-table-title"><h3>Pessoas cadastradas</h3><span>{{ simulatedUsers.length }} pessoas</span></div><table class="admin-table"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Ação</th></tr></thead><tbody>@for (user of simulatedUsers; track user.id) {<tr><td><strong>{{ user.name }}</strong><small>{{ user.createdAt }}</small></td><td>{{ user.email }}</td><td>{{ user.role === 'teacher' ? 'Professor' : 'Aluno' }}</td><td><span class="publish-state">{{ user.status }}</span></td><td><button class="teacher-danger-button" (click)="removeUser(user.id)">Remover</button></td></tr>}</tbody></table></div>
+        }
+        @if (adminTab === 'content') {
+          <div class="teacher-heading"><div><span class="eyebrow">CURADORIA PEDAGÓGICA</span><h2>Administração de conteúdo</h2><p>Revise, edite e publique os módulos disponíveis na plataforma.</p></div><button class="teacher-primary" (click)="createModule(); isAdmin = false; isTeacher = true">＋ Criar módulo</button></div>
+          <div class="admin-content-list">@for (module of facade.allModules; track module.id) {<article class="teacher-module-card"><div class="teacher-module-card-top"><span class="teacher-module-number">{{ module.id }}</span><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span></div><div class="teacher-module-copy"><h3>{{ module.title }}</h3><p>{{ module.description }}</p></div><div class="teacher-module-meta"><span>{{ module.stages.length }} lições</span><span>{{ module.quiz.length }} perguntas</span><span>{{ module.activities?.length ?? 0 }} atividades</span></div><div class="teacher-card-actions"><button class="teacher-small-button" (click)="editModule(module); isAdmin = false; isTeacher = true">Editar conteúdo</button><button class="teacher-secondary-button" (click)="togglePublication(module)"> {{ module.published === false ? 'Publicar' : 'Despublicar' }} </button></div></article>}</div>
+        }
+        @if (adminTab === 'logs') {
+          <div class="teacher-heading"><div><span class="eyebrow">AUDITORIA E MONITORAMENTO</span><h2>Logs do sistema</h2><p>Histórico das ações realizadas no ambiente demonstrativo.</p></div></div>
+          <div class="admin-table-wrap"><div class="admin-table-title"><h3>Eventos recentes</h3><span>{{ systemLogs.length }} registros</span></div><div class="admin-log-list">@for (log of systemLogs; track log.id) {<article class="admin-log-entry"><span class="admin-log-dot"></span><div><strong>{{ log.action }}</strong><p>{{ log.detail }}</p><small>{{ log.actor }} · {{ log.time }}</small></div></article>}</div></div>
+        }
+      </section>
+    </main>
+  }
+
+
+  @if (!isLogin && !isAdmin && activeSection === 'app' && (facade.currentView() === 'home' || facade.currentView() === 'journey')) {
     <main class="dashboard" [class.journey-dashboard]="facade.currentView() === 'journey'">
       <section class="learning-column">
         @if (facade.currentView() === 'home') {
@@ -75,12 +169,12 @@
     </main>
   }
 
-  @if (facade.currentView() === 'achievements') {
+  @if (!isLogin && !isAdmin && activeSection === 'app' && facade.currentView() === 'achievements') {
     <main class="simple-page"><span class="eyebrow">CADA PASSO CONTA</span><h1>Suas conquistas 🏆</h1><p class="page-lead">Veja tudo o que você já conquistou nessa aventura.</p><div class="achievement-summary"><span>⭐</span><div><small>TOTAL DE ESTRELAS</small><strong>{{ facade.progress().stars }}</strong></div></div><h2 class="section-title">Emblemas</h2><div class="badge-grid">@for (badge of facade.achievements(); track badge.title) {<article class="badge-card" [class.unearned]="!badge.earned"><div>{{ badge.icon }}</div><strong>{{ badge.title }}</strong><p>{{ badge.description }}</p></article>}</div></main>
   }
 
  
-  @if (isTeacher && facade.currentView() === 'teacher') {
+  @if (!isLogin && !isAdmin && activeSection === 'app' && isTeacher && facade.currentView() === 'teacher') {
     <main class="teacher-layout">
       <aside class="teacher-sidebar">
         <span class="eyebrow">ESPAÇO PEDAGÓGICO</span>
@@ -268,7 +362,7 @@
     </main>
   }
 
-  @if (!isTeacher && facade.currentView() === 'lesson') {
+  @if (!isLogin && !isAdmin && activeSection === 'app' && !isTeacher && facade.currentView() === 'lesson') {
     <main class="lesson-page">
       <button class="back-link" (click)="facade.navigate('home')">← VOLTAR À TRILHA</button>
       <div class="lesson-top"><div><span class="eyebrow">{{ facade.currentModule().tag }}</span><h1>{{ facade.currentModule().title }}</h1><p>{{ facade.currentModule().description }}</p></div><div class="lesson-mascot">✦</div></div>
