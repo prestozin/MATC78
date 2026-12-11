@@ -40,10 +40,10 @@ export class App {
     {id:'student-2',name:'Pedro Henrique',email:'pedro@ediverso.edu.br',role:'student',status:'Ativo',createdAt:'10/12/2026'}
   ]);
   systemLogs: SystemLog[] = this.loadLocal<SystemLog[]>('ediverso-logs', [
-    {id:'log-1',action:'Login simulado',actor:'Administrador',detail:'Acesso ao painel administrativo',time:'Hoje · 08:30'},
-    {id:'log-2',action:'Conteúdo publicado',actor:'Marina Souza',detail:'Módulo 2 disponibilizado aos estudantes',time:'Ontem · 16:12'},
-    {id:'log-3',action:'Aluno cadastrado',actor:'Administrador',detail:'Pedro Henrique adicionado à plataforma',time:'Ontem · 14:05'}
-  ]);
+    {id:'log-1',action:'Acesso realizado',actor:'Ana Clara',detail:'Entrou na área de aprendizagem',time:'11/12/2026 08:30'},
+    {id:'log-2',action:'Módulo publicado',actor:'Marina Souza',detail:'Publicou o módulo 2 para os estudantes',time:'10/12/2026 16:12'},
+    {id:'log-3',action:'Aluno cadastrado',actor:'Administrador',detail:'Cadastrou Pedro Henrique',time:'10/12/2026 14:05'}
+  ]).filter(log => !/simulad/i.test(log.action) && !/simulad/i.test(log.detail));
   teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
 
@@ -70,7 +70,7 @@ export class App {
     this.facade.navigate(role === 'teacher' ? 'teacher' : 'home');
     this.teacherTab = 'overview';
     this.adminTab = 'overview';
-    this.addLog('Login simulado', this.activeUserName, `Acesso como ${this.profileLabel(role)}`);
+    this.addLog('Acesso realizado', this.activeUserName, `Entrou no ambiente como ${this.profileLabel(role)}`);
   }
 
   switchProfile(role: 'admin' | 'teacher' | 'student'): void {
