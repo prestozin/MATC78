@@ -732,3 +732,38 @@ body[data-theme='dark'] .admin-stat-grid article>span{background:#203827;color:#
   .forum-reply-form{flex-direction:column}
   .forum-reply-form button{min-height:38px}
 }
+
+
+/* Navegação responsiva em bandeja recolhível para professor e administrador. */
+.mobile-section-menu{display:none;position:relative;width:100%;margin:8px 0;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.mobile-section-menu summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 15px;list-style:none;color:var(--ink);font-size:13px;font-weight:900;cursor:pointer}
+.mobile-section-menu summary::-webkit-details-marker{display:none}
+.mobile-section-menu summary b{color:var(--muted);font-size:17px;transition:transform .2s}
+.mobile-section-menu[open] summary{border-bottom:1px solid var(--line)}
+.mobile-section-menu[open] summary b{transform:rotate(180deg)}
+.mobile-section-options{display:grid;gap:4px;padding:7px}
+.mobile-section-options button{display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:8px 11px;border:0;border-radius:9px;background:transparent;color:var(--muted);text-align:left;font-size:13px;font-weight:800}
+.mobile-section-options button span{font-size:13px}
+.mobile-section-options button.active{background:#eff9e8;color:var(--green-dark)}
+body[data-theme='dark'] .mobile-section-options button.active{background:#203827;color:#9be56e}
+.forum-post{display:grid;grid-template-columns:155px minmax(0,1fr);gap:18px;align-items:start}
+.forum-post-author-column{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:5px 13px 5px 0;border-right:1px solid var(--line)}
+.forum-post-author-column .forum-author{display:flex;align-items:center;gap:9px;margin:0;padding:0;border:0}
+.forum-post-author-column .forum-author>span:nth-child(2){display:grid;gap:2px;min-width:0}
+.forum-post-author-column .forum-author strong{overflow-wrap:anywhere}
+.forum-post-author-column .forum-reply-count{margin:0}
+.forum-post-content{min-width:0}
+.forum-post-content .forum-post-top{margin-bottom:10px}
+.forum-post-content h2{margin:0 0 7px}
+@media(max-width:760px){
+  .teacher-mode .teacher-sidebar{display:block;padding:13px;overflow:visible}
+  .teacher-mode .teacher-sidebar>.eyebrow,.teacher-mode .teacher-sidebar>h1,.teacher-mode .teacher-sidebar>p,.teacher-mode .teacher-sidebar-note{display:none}
+  .teacher-mode .teacher-sidebar>button{display:none}
+  .teacher-mode .teacher-sidebar .mobile-section-menu{display:block}
+  .admin-sidebar{display:block;overflow:visible}
+  .admin-sidebar>button{display:none}
+  .admin-sidebar .mobile-section-menu{display:block}
+  .forum-post{grid-template-columns:1fr;gap:12px}
+  .forum-post-author-column{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 0 10px;border-right:0;border-bottom:1px solid var(--line)}
+  .forum-post-author-column .forum-reply-count{margin-left:auto}
+}
