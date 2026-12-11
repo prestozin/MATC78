@@ -213,6 +213,20 @@ export class App {
     this.facade.navigate('home');
   }
 
+  openAdminCreateModule(): void {
+    this.createModule();
+    this.isTeacher = false;
+    this.isAdmin = true;
+    this.facade.navigate('teacher');
+  }
+
+  openAdminEditModule(module: LearningModule): void {
+    this.editModule(module);
+    this.isTeacher = false;
+    this.isAdmin = true;
+    this.facade.navigate('teacher');
+  }
+
   createModule(): void {
     const nextId = Math.max(0, ...this.facade.allModules.map(module => module.id)) + 1;
     this.editingModule = {
@@ -287,6 +301,7 @@ export class App {
     this.editingModule.activities = (this.editingModule.activities ?? []).filter(activity => activity.title.trim() && activity.instructions.trim());
     this.editingModule.resources = (this.editingModule.resources ?? []).filter(resource => resource.title.trim() && resource.url.trim());
     this.facade.saveModule(this.editingModule);
+    this.addLog('Conteúdo salvo', this.activeUserName, this.editingModule.title);
     this.editingModule = null;
     this.teacherTab = 'content';
     if (this.isAdmin) this.facade.navigate('home');
@@ -361,6 +376,7 @@ export class App {
       return;
     }
     this.facade.saveModule({ ...module, published: module.published === false });
+    this.addLog(module.published === false ? 'Conteúdo publicado' : 'Conteúdo despublicado', this.activeUserName, module.title);
   }
 
   deleteModule(module: LearningModule): void {
