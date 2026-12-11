@@ -81,8 +81,8 @@ export class App {
     this.facade.navigate('home');
   }
 
-  get profileLabel(): (role: 'admin' | 'teacher' | 'student') => string {
-    return role => role === 'admin' ? 'Administrador' : role === 'teacher' ? 'Professor' : 'Aluno';
+  profileLabel(role: 'admin' | 'teacher' | 'student'): string {
+    return role === 'admin' ? 'Administrador' : role === 'teacher' ? 'Professor' : 'Aluno';
   }
 
   openForum(): void {
