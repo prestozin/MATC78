@@ -10,10 +10,144 @@ import { LearningModule, QuizQuestion } from './models/learning.models';
 })
 export class App {
   isTeacher = false;
+  isAdmin = false;
+  isLogin = true;
+  showProfileMenu = false;
+  activeProfile: 'admin' | 'teacher' | 'student' = 'student';
+  activeUserName = 'Ana Clara';
+  adminTab: 'overview' | 'users' | 'content' | 'logs' = 'overview';
+  forumCategory = 'Todos';
+  loginRole: 'admin' | 'teacher' | 'student' = 'student';
+  loginName = 'Ana Clara';
+  newUserName = '';
+  newUserEmail = '';
+  newUserRole: 'teacher' | 'student' = 'student';
+  forumTitle = '';
+  forumBody = '';
+  forumPosts: Array<{id:string;title:string;body:string;author:string;role:string;category:string;createdAt:string;replies:Array<{id:string;author:string;body:string;createdAt:string}>}> = this.loadLocal('ediverso-forum', [
+    {id:'forum-1',title:'Como trabalhar diversidade cultural em sala?',body:'Quais atividades vocês utilizam para abordar diferentes culturas de forma acolhedora com as crianças?',author:'Prof. Marina',role:'Professor',category:'Práticas pedagógicas',createdAt:'Hoje · 09:20',replies:[{id:'reply-1',author:'Prof. João',body:'Tenho utilizado rodas de conversa e histórias de diferentes regiões do Brasil.',createdAt:'Hoje · 10:05'}]},
+    {id:'forum-2',title:'Compartilhando uma conquista da turma',body:'Meus alunos criaram uma sequência de comandos para ensinar um personagem a chegar até a escola. Foi muito divertido!',author:'Prof. Rafael',role:'Professor',category:'Lógica e tecnologia',createdAt:'Ontem · 15:40',replies:[]}
+  ]);
+  simulatedUsers: Array<{id:string;name:string;email:string;role:'teacher'|'student';status:'Ativo'|'Pendente';createdAt:string}> = this.loadLocal('ediverso-users', [
+    {id:'teacher-1',name:'Marina Souza',email:'marina@ediverso.edu.br',role:'teacher',status:'Ativo',createdAt:'10/12/2026'},
+    {id:'student-1',name:'Ana Clara',email:'ana@ediverso.edu.br',role:'student',status:'Ativo',createdAt:'10/12/2026'},
+    {id:'student-2',name:'Pedro Henrique',email:'pedro@ediverso.edu.br',role:'student',status:'Ativo',createdAt:'10/12/2026'}
+  ]);
+  systemLogs: Array<{id:string;action:string;actor:string;detail:string;time:string}> = this.loadLocal('ediverso-logs', [
+    {id:'log-1',action:'Login simulado',actor:'Administrador',detail:'Acesso ao painel administrativo',time:'Hoje · 08:30'},
+    {id:'log-2',action:'Conteúdo publicado',actor:'Marina Souza',detail:'Módulo 2 disponibilizado aos estudantes',time:'Ontem · 16:12'},
+    {id:'log-3',action:'Aluno cadastrado',actor:'Administrador',detail:'Pedro Henrique adicionado à plataforma',time:'Ontem · 14:05'}
+  ]);
   teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
 
   constructor(readonly facade: LearningFacade) {}
+
+  private loadLocal<T>(key: string, fallback: T): T {
+    try {
+      const stored = localStorage.getItem(key);
+      return stored ? JSON.parse(stored) as T : fallback;
+    } catch { return fallback; }
+  }
+
+  private persistLocal(key: string, value: unknown): void {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  loginAs(role: 'admin' | 'teacher' | 'student'): void {
+    this.activeProfile = role;
+    this.isAdmin = role === 'admin';
+    this.isTeacher = role === 'teacher';
+    this.isLogin = false;
+    this.showProfileMenu = false;
+    this.activeUserName = role === 'admin' ? 'Administrador' : role === 'teacher' ? 'Marina Souza' : (this.loginName.trim() || 'Ana Clara');
+    this.facade.navigate(role === 'teacher' ? 'teacher' : 'home');
+    this.teacherTab = 'overview';
+    this.adminTab = 'overview';
+    this.addLog('Login simulado', this.activeUserName, `Acesso como ${this.profileLabel(role)}`);
+  }
+
+  switchProfile(role: 'admin' | 'teacher' | 'student'): void {
+    this.loginAs(role);
+  }
+
+  logout(): void {
+    this.showProfileMenu = false;
+    this.isLogin = true;
+    this.isAdmin = false;
+    this.isTeacher = false;
+    this.activeProfile = 'student';
+    this.facade.navigate('home');
+  }
+
+  get profileLabel(): (role: 'admin' | 'teacher' | 'student') => string {
+    return role => role === 'admin' ? 'Administrador' : role === 'teacher' ? 'Professor' : 'Aluno';
+  }
+
+  openForum(): void {
+    this.showProfileMenu = false;
+    this.facade.navigate('home');
+    this.activeSection = 'forum';
+  }
+
+  activeSection: 'app' | 'forum' = 'app';
+
+  backToWorkspace(): void {
+    this.activeSection = 'app';
+    this.facade.navigate(this.isTeacher ? 'teacher' : 'home');
+  }
+
+  addUser(): void {
+    const name = this.newUserName.trim();
+    const email = this.newUserEmail.trim();
+    if (!name || !email || !email.includes('@')) {
+      this.facade.showToast('Informe nome e e-mail válidos.');
+      return;
+    }
+    const user = {id:this.newId(),name,email,role:this.newUserRole,status:'Ativo' as const,createdAt:new Date().toLocaleDateString('pt-BR')};
+    this.simulatedUsers = [user, ...this.simulatedUsers];
+    this.persistLocal('ediverso-users', this.simulatedUsers);
+    this.addLog(this.newUserRole === 'teacher' ? 'Professor cadastrado' : 'Aluno cadastrado', this.activeUserName, name);
+    this.newUserName = '';
+    this.newUserEmail = '';
+    this.facade.showToast(`${this.newUserRole === 'teacher' ? 'Professor' : 'Aluno'} adicionado(a) com sucesso.`);
+  }
+
+  removeUser(userId: string): void {
+    const user = this.simulatedUsers.find(item => item.id === userId);
+    if (!user) return;
+    this.simulatedUsers = this.simulatedUsers.filter(item => item.id !== userId);
+    this.persistLocal('ediverso-users', this.simulatedUsers);
+    this.addLog('Usuário removido', this.activeUserName, user.name);
+  }
+
+  addLog(action: string, actor: string, detail: string): void {
+    this.systemLogs = [{id:this.newId(),action,actor,detail,time:new Date().toLocaleString('pt-BR')}, ...this.systemLogs].slice(0,100);
+    this.persistLocal('ediverso-logs', this.systemLogs);
+  }
+
+  publishForumPost(): void {
+    const title = this.forumTitle.trim();
+    const body = this.forumBody.trim();
+    if (!title || !body) { this.facade.showToast('Preencha o título e a mensagem.'); return; }
+    this.forumPosts = [{id:this.newId(),title,body,author:this.activeUserName,role:this.profileLabel(this.activeProfile),category:this.forumCategory === 'Todos' ? 'Geral' : this.forumCategory,createdAt:new Date().toLocaleString('pt-BR'),replies:[]}, ...this.forumPosts];
+    this.persistLocal('ediverso-forum', this.forumPosts);
+    this.addLog('Publicação no fórum', this.activeUserName, title);
+    this.forumTitle = '';
+    this.forumBody = '';
+  }
+
+  replyToPost(postId: string, body: string): void {
+    const message = body.trim();
+    if (!message) return;
+    this.forumPosts = this.forumPosts.map(post => post.id === postId ? {...post,replies:[...post.replies,{id:this.newId(),author:this.activeUserName,body:message,createdAt:new Date().toLocaleString('pt-BR')}] } : post);
+    this.persistLocal('ediverso-forum', this.forumPosts);
+    this.addLog('Resposta no fórum', this.activeUserName, 'Resposta adicionada a uma discussão');
+  }
+
+  get filteredForumPosts() {
+    return this.forumCategory === 'Todos' ? this.forumPosts : this.forumPosts.filter(post => post.category === this.forumCategory);
+  }
 
   get totalActivities(): number {
     return this.facade.allModules.reduce((total, module) => total + (module.activities?.length ?? 0), 0);
@@ -62,12 +196,18 @@ export class App {
   }
 
   enterTeacher(): void {
+    this.isAdmin = false;
+    this.activeProfile = 'teacher';
+    this.activeUserName = 'Marina Souza';
     this.isTeacher = true;
     this.teacherTab = 'overview';
     this.facade.navigate('teacher');
   }
 
   enterStudent(): void {
+    this.isAdmin = false;
+    this.activeProfile = 'student';
+    this.activeUserName = 'Ana Clara';
     this.isTeacher = false;
     this.facade.navigate('home');
   }
