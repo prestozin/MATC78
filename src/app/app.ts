@@ -399,6 +399,7 @@ export class App {
       return;
     }
     this.facade.deleteModule(module.id);
+    this.addLog('Conteúdo removido', this.activeUserName, module.title);
   }
 
   private moveItem<T>(items: T[], index: number, direction: number): void {
