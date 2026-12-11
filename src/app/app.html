@@ -68,7 +68,7 @@
         <aside class="forum-filters"><strong>Assuntos</strong>@for (category of ['Todos','Práticas pedagógicas','Lógica e tecnologia','Diversidade e inclusão','Geral']; track category) {<button [class.active]="forumCategory === category" (click)="forumCategory = category">{{ category }}</button>}<div class="forum-guideline"><strong>Convivência respeitosa</strong><p>Este é um espaço de troca. Escute, acolha diferentes perspectivas e mantenha o respeito.</p></div></aside>
         <section class="forum-discussions">
           @for (post of filteredForumPosts; track post.id) {
-            <article class="forum-post"><div class="forum-post-top"><span class="forum-category">{{ post.category }}</span><small>{{ post.createdAt }}</small></div><h2>{{ post.title }}</h2><p class="forum-post-body">{{ post.body }}</p><div class="forum-author"><span class="forum-avatar">{{ post.author.charAt(0) }}</span><span><strong>{{ post.author }}</strong><small>{{ post.role }}</small></span><span class="forum-reply-count">{{ post.replies.length }} respostas</span></div>
+            <article class="forum-post"><div class="forum-post-author-column"><div class="forum-author"><span class="forum-avatar">{{ post.author.charAt(0) }}</span><span><strong>{{ post.author }}</strong><small>{{ post.role }}</small></span></div><span class="forum-reply-count">{{ post.replies.length }} respostas</span></div><div class="forum-post-content"><div class="forum-post-top"><span class="forum-category">{{ post.category }}</span><small>{{ post.createdAt }}</small></div><h2>{{ post.title }}</h2><p class="forum-post-body">{{ post.body }}</p></div>
               @if (post.replies.length) {<div class="forum-replies">@for (reply of post.replies; track reply.id) {<div class="forum-reply"><span class="forum-avatar small-avatar">{{ reply.author.charAt(0) }}</span><div><strong>{{ reply.author }}</strong><p>{{ reply.body }}</p><small>{{ reply.createdAt }}</small></div></div>}</div>}
               <form class="forum-reply-form" (submit)="$event.preventDefault(); replyToPost(post.id, replyInputs[post.id] ?? ''); replyInputs[post.id] = ''"><input [value]="replyInputs[post.id] ?? ''" (input)="replyInputs[post.id] = $any($event.target).value" placeholder="Escreva uma resposta..." aria-label="Escreva uma resposta"><button type="submit">Responder</button></form>
             </article>
@@ -82,6 +82,12 @@
   @if (!isLogin && isAdmin && activeSection === 'app' && facade.currentView() !== 'teacher') {
     <main class="admin-layout">
       <aside class="admin-sidebar"><span class="eyebrow">GESTÃO DA PLATAFORMA</span><h1>Painel administrativo</h1><p>Gerencie pessoas, conteúdos e acompanhe as atividades do ambiente.</p>
+        <details class="mobile-section-menu"><summary><span>{{ adminTab === 'overview' ? 'Visão geral' : adminTab === 'users' ? 'Usuários' : adminTab === 'content' ? 'Conteúdos' : 'Logs do sistema' }}</span><b>⌄</b></summary><div class="mobile-section-options">
+          <button [class.active]="adminTab === 'overview'" (click)="adminTab = 'overview'">⌂ <span>Visão geral</span></button>
+          <button [class.active]="adminTab === 'users'" (click)="adminTab = 'users'">♙ <span>Usuários</span></button>
+          <button [class.active]="adminTab === 'content'" (click)="adminTab = 'content'">▤ <span>Conteúdos</span></button>
+          <button [class.active]="adminTab === 'logs'" (click)="adminTab = 'logs'">◷ <span>Logs do sistema</span></button>
+        </div></details>
         <button [class.active]="adminTab === 'overview'" (click)="adminTab = 'overview'"><span>⌂</span> Visão geral</button>
         <button [class.active]="adminTab === 'users'" (click)="adminTab = 'users'"><span>♙</span> Usuários</button>
         <button [class.active]="adminTab === 'content'" (click)="adminTab = 'content'"><span>▤</span> Conteúdos</button>
@@ -92,7 +98,7 @@
         @if (adminTab === 'overview') {
           <div class="teacher-heading"><div><span class="eyebrow">RESUMO EXECUTIVO</span><h2>Visão geral</h2><p>Uma visão rápida da atividade no Ediverso.</p></div><button class="teacher-primary" (click)="adminTab = 'users'">＋ Adicionar usuário</button></div>
           <div class="admin-stat-grid"><article><span>♙</span><strong>{{ simulatedUsers.length }}</strong><small>usuários cadastrados</small></article><article><span>▤</span><strong>{{ facade.allModules.length }}</strong><small>módulos cadastrados</small></article><article><span>◷</span><strong>{{ systemLogs.length }}</strong><small>eventos registrados</small></article><article><span>◎</span><strong>{{ forumPosts.length }}</strong><small>discussões no fórum</small></article></div>
-          <div class="admin-overview-grid"><article class="admin-info-card"><h3>Usuários recentes</h3>@for (user of simulatedUsers.slice(0,4); track user.id) {<div class="admin-compact-row"><span class="profile-role-icon" [class.teacher-icon]="user.role === 'teacher'" [class.student-icon]="user.role === 'student'">{{ user.name.charAt(0) }}</span><span><strong>{{ user.name }}</strong><small>{{ user.role === 'teacher' ? 'Professor' : 'Aluno' }}</small></span><span class="publish-state">{{ user.status }}</span></div>}</article><article class="admin-info-card"><h3>Atividade recente</h3>@for (log of systemLogs.slice(0,4); track log.id) {<div class="admin-log-row"><strong>{{ log.action }}</strong><small>{{ log.actor }} · {{ log.time }}</small></div>}</article></div>
+          <div class="admin-overview-grid"><article class="admin-info-card"><h3>Situação dos conteúdos</h3><div class="admin-compact-row"><span class="profile-role-icon">✓</span><span><strong>{{ facade.allModules.filter(module => module.published !== false).length }} módulos publicados</strong><small>Disponíveis na jornada dos estudantes</small></span></div><div class="admin-compact-row"><span class="profile-role-icon teacher-icon">✎</span><span><strong>{{ facade.allModules.filter(module => module.published === false).length }} módulos em rascunho</strong><small>Precisam de revisão ou publicação</small></span></div><div class="admin-compact-row"><span class="profile-role-icon student-icon">▤</span><span><strong>{{ totalActivities }} atividades cadastradas</strong><small>Atividades complementares nos módulos</small></span></div></article><article class="admin-info-card"><h3>Atividade recente</h3>@for (log of systemLogs.slice(0,4); track log.id) {<div class="admin-log-row"><strong>{{ log.action }}</strong><small>{{ log.actor }} · {{ log.time }}</small></div>}</article></div>
         }
         @if (adminTab === 'users') {
           <div class="teacher-heading"><div><span class="eyebrow">PESSOAS E ACESSOS</span><h2>Usuários</h2><p>Adicione professores e estudantes ao ambiente demonstrativo.</p></div></div>
@@ -104,7 +110,7 @@
           <div class="admin-content-list">@for (module of facade.allModules; track module.id) {<article class="teacher-module-card"><div class="teacher-module-card-top"><span class="teacher-module-number">{{ module.id }}</span><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span></div><div class="teacher-module-copy"><h3>{{ module.title }}</h3><p>{{ module.description }}</p></div><div class="teacher-module-meta"><span>{{ module.stages.length }} lições</span><span>{{ module.quiz.length }} perguntas</span><span>{{ module.activities?.length ?? 0 }} atividades</span></div><div class="teacher-card-actions"><button class="teacher-small-button" (click)="openAdminEditModule(module)">Editar conteúdo</button><button class="teacher-secondary-button" (click)="togglePublication(module)"> {{ module.published === false ? 'Publicar' : 'Despublicar' }} </button>@if (module.id > 5) {<button class="teacher-danger-button" (click)="deleteModule(module)">Excluir</button>}</div></article>}</div>
         }
         @if (adminTab === 'logs') {
-          <div class="teacher-heading"><div><span class="eyebrow">AUDITORIA E MONITORAMENTO</span><h2>Logs do sistema</h2><p>Histórico das ações realizadas no ambiente demonstrativo.</p></div></div>
+          <div class="teacher-heading"><div><span class="eyebrow">AUDITORIA E MONITORAMENTO</span><h2>Logs do sistema</h2><p>Histórico de ações realizadas pelos usuários e administradores.</p></div></div>
           <div class="admin-table-wrap"><div class="admin-table-title"><h3>Eventos recentes</h3><span>{{ systemLogs.length }} registros</span></div><div class="admin-log-list">@for (log of systemLogs; track log.id) {<article class="admin-log-entry"><span class="admin-log-dot"></span><div><strong>{{ log.action }}</strong><p>{{ log.detail }}</p><small>{{ log.actor }} · {{ log.time }}</small></div></article>}</div></div>
         }
       </section>
@@ -180,6 +186,13 @@
         <span class="eyebrow">ESPAÇO PEDAGÓGICO</span>
         <h1>Olá, educador(a)!</h1>
         <p>Organize experiências de aprendizagem com propósito.</p>
+        <details class="mobile-section-menu"><summary><span>{{ teacherTab === 'overview' ? 'Visão geral' : teacherTab === 'content' || teacherTab === 'editor' ? 'Módulos e trilhas' : teacherTab === 'activities' ? 'Atividades' : teacherTab === 'reports' ? 'Desempenho' : 'Métricas' }}</span><b>⌄</b></summary><div class="mobile-section-options">
+          <button [class.active]="teacherTab === 'overview'" (click)="teacherTab = 'overview'">⌂ <span>Visão geral</span></button>
+          <button [class.active]="teacherTab === 'content' || teacherTab === 'editor'" (click)="teacherTab = 'content'">▤ <span>Módulos e trilhas</span></button>
+          <button [class.active]="teacherTab === 'activities'" (click)="teacherTab = 'activities'">✎ <span>Atividades</span></button>
+          <button [class.active]="teacherTab === 'reports'" (click)="teacherTab = 'reports'">▥ <span>Desempenho</span></button>
+          <button [class.active]="teacherTab === 'metrics'" (click)="teacherTab = 'metrics'">▥ <span>Métricas</span></button>
+        </div></details>
         <button [class.active]="teacherTab === 'overview'" (click)="teacherTab = 'overview'"><span>⌂</span> Visão geral</button>
         <button [class.active]="teacherTab === 'content' || teacherTab === 'editor'" (click)="teacherTab = 'content'"><span>▤</span> Módulos e trilhas</button>
         <button [class.active]="teacherTab === 'activities'" (click)="teacherTab = 'activities'"><span>✎</span> Atividades</button>
