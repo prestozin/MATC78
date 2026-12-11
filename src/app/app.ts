@@ -2,6 +2,11 @@ import { Component } from '@angular/core';
 import { LearningFacade } from './core/facades/learning.facade';
 import { LearningModule, QuizQuestion } from './models/learning.models';
 
+type ForumReply = { id: string; author: string; body: string; createdAt: string };
+type ForumPost = { id: string; title: string; body: string; author: string; role: string; category: string; createdAt: string; replies: ForumReply[] };
+type SimulatedUser = { id: string; name: string; email: string; role: 'teacher' | 'student'; status: 'Ativo' | 'Pendente'; createdAt: string };
+type SystemLog = { id: string; action: string; actor: string; detail: string; time: string };
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -25,16 +30,16 @@ export class App {
   forumTitle = '';
   forumBody = '';
   replyInputs: Record<string, string> = {};
-  forumPosts: Array<{id:string;title:string;body:string;author:string;role:string;category:string;createdAt:string;replies:Array<{id:string;author:string;body:string;createdAt:string}>}> = this.loadLocal('ediverso-forum', [
+  forumPosts: ForumPost[] = this.loadLocal<ForumPost[]>('ediverso-forum', [
     {id:'forum-1',title:'Como trabalhar diversidade cultural em sala?',body:'Quais atividades vocês utilizam para abordar diferentes culturas de forma acolhedora com as crianças?',author:'Prof. Marina',role:'Professor',category:'Práticas pedagógicas',createdAt:'Hoje · 09:20',replies:[{id:'reply-1',author:'Prof. João',body:'Tenho utilizado rodas de conversa e histórias de diferentes regiões do Brasil.',createdAt:'Hoje · 10:05'}]},
     {id:'forum-2',title:'Compartilhando uma conquista da turma',body:'Meus alunos criaram uma sequência de comandos para ensinar um personagem a chegar até a escola. Foi muito divertido!',author:'Prof. Rafael',role:'Professor',category:'Lógica e tecnologia',createdAt:'Ontem · 15:40',replies:[]}
   ]);
-  simulatedUsers: Array<{id:string;name:string;email:string;role:'teacher'|'student';status:'Ativo'|'Pendente';createdAt:string}> = this.loadLocal('ediverso-users', [
+  simulatedUsers: SimulatedUser[] = this.loadLocal<SimulatedUser[]>('ediverso-users', [
     {id:'teacher-1',name:'Marina Souza',email:'marina@ediverso.edu.br',role:'teacher',status:'Ativo',createdAt:'10/12/2026'},
     {id:'student-1',name:'Ana Clara',email:'ana@ediverso.edu.br',role:'student',status:'Ativo',createdAt:'10/12/2026'},
     {id:'student-2',name:'Pedro Henrique',email:'pedro@ediverso.edu.br',role:'student',status:'Ativo',createdAt:'10/12/2026'}
   ]);
-  systemLogs: Array<{id:string;action:string;actor:string;detail:string;time:string}> = this.loadLocal('ediverso-logs', [
+  systemLogs: SystemLog[] = this.loadLocal<SystemLog[]>('ediverso-logs', [
     {id:'log-1',action:'Login simulado',actor:'Administrador',detail:'Acesso ao painel administrativo',time:'Hoje · 08:30'},
     {id:'log-2',action:'Conteúdo publicado',actor:'Marina Souza',detail:'Módulo 2 disponibilizado aos estudantes',time:'Ontem · 16:12'},
     {id:'log-3',action:'Aluno cadastrado',actor:'Administrador',detail:'Pedro Henrique adicionado à plataforma',time:'Ontem · 14:05'}
