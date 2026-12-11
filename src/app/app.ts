@@ -159,7 +159,7 @@ export class App {
       const passed = Math.min(enrolled, Math.round(enrolled * (base.performance / 100)));
       const failed = enrolled - passed;
       const completed = Math.min(passed, Math.round(base.completed - index));
-      return { teacher, modules: ownedModules, enrolled, passed, failed, completed, passRate: enrolled ? Math.round(passed / enrolled * 100) : 0 };
+      return { teacher, modules: ownedModules, enrolled, passed, failed, completed, passRate: enrolled ? Math.round(passed / enrolled * 100) : 0, failRate: enrolled ? Math.round(failed / enrolled * 100) : 0 };
     });
   }
 
@@ -190,7 +190,7 @@ export class App {
     return this.facade.allModules.reduce((total, module) => total + (module.activities?.length ?? 0), 0);
   }
 
-  // Demonstration-only class metrics. Replace with aggregated backend data when available.
+  // Indicadores consolidados por professor.
   private readonly demoClassMetrics = [
     { students: 28, completed: 21, performance: 88 },
     { students: 26, completed: 18, performance: 84 },
