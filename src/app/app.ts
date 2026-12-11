@@ -5,7 +5,7 @@ import { LearningModule, QuizQuestion } from './models/learning.models';
 type ForumReply = { id: string; author: string; body: string; createdAt: string };
 type ForumPost = { id: string; title: string; body: string; author: string; role: string; category: string; createdAt: string; replies: ForumReply[] };
 type SimulatedUser = { id: string; name: string; email: string; role: 'teacher' | 'student'; status: 'Ativo' | 'Pendente'; createdAt: string };
-type SystemLog = { id: string; action: string; actor: string; detail: string; time: string };
+type SystemLog = { id: string; action: string; actor: string; email: string; detail: string; time: string };
 
 @Component({
   selector: 'app-root',
@@ -20,10 +20,13 @@ export class App {
   showProfileMenu = false;
   activeProfile: 'admin' | 'teacher' | 'student' = 'student';
   activeUserName = 'Ana Clara';
-  adminTab: 'overview' | 'users' | 'content' | 'logs' = 'overview';
+  activeUserEmail = 'ana@ediverso.edu.br';
+  adminTab: 'overview' | 'users' | 'content' | 'metrics' | 'logs' = 'overview';
   forumCategory = 'Todos';
   loginRole: 'admin' | 'teacher' | 'student' = 'student';
-  loginName = 'Ana Clara';
+  loginName = '';
+  loginEmail = '';
+  loginPassword = '';
   newUserName = '';
   newUserEmail = '';
   newUserRole: 'teacher' | 'student' = 'student';
@@ -40,10 +43,11 @@ export class App {
     {id:'student-2',name:'Pedro Henrique',email:'pedro@ediverso.edu.br',role:'student',status:'Ativo',createdAt:'10/12/2026'}
   ]);
   systemLogs: SystemLog[] = this.loadLocal<SystemLog[]>('ediverso-logs', [
-    {id:'log-1',action:'Acesso realizado',actor:'Ana Clara',detail:'Entrou na área de aprendizagem',time:'11/12/2026 08:30'},
-    {id:'log-2',action:'Módulo publicado',actor:'Marina Souza',detail:'Publicou o módulo 2 para os estudantes',time:'10/12/2026 16:12'},
-    {id:'log-3',action:'Aluno cadastrado',actor:'Administrador',detail:'Cadastrou Pedro Henrique',time:'10/12/2026 14:05'}
-  ]).filter(log => !/simulad/i.test(log.action) && !/simulad/i.test(log.detail));
+    {id:'log-1',action:'Acesso realizado',actor:'Ana Clara',email:'ana@ediverso.edu.br',detail:'Entrou na área de aprendizagem',time:'11/12/2026 08:30'},
+    {id:'log-2',action:'Módulo publicado',actor:'Marina Souza',email:'marina@ediverso.edu.br',detail:'Publicou o módulo 2 para os estudantes',time:'10/12/2026 16:12'},
+    {id:'log-3',action:'Aluno cadastrado',actor:'Administrador',email:'admin@ediverso.edu.br',detail:'Cadastrou Pedro Henrique',time:'10/12/2026 14:05'}
+  ]).map(log => ({...log,email:log.email ?? 'Não informado'})).filter(log => !/simulad/i.test(log.action) && !/simulad/i.test(log.detail));
+  private moduleOwners: Record<string, string> = this.loadLocal<Record<string,string>>('ediverso-module-owners', {});
   teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
 
@@ -60,13 +64,24 @@ export class App {
     localStorage.setItem(key, JSON.stringify(value));
   }
 
+  login(): void {
+    if (!this.loginEmail.trim() || !this.loginPassword.trim()) {
+      this.facade.showToast('Informe seu e-mail e sua senha para continuar.');
+      return;
+    }
+    this.loginAs(this.loginRole);
+  }
+
   loginAs(role: 'admin' | 'teacher' | 'student'): void {
     this.activeProfile = role;
     this.isAdmin = role === 'admin';
     this.isTeacher = role === 'teacher';
     this.isLogin = false;
     this.showProfileMenu = false;
-    this.activeUserName = role === 'admin' ? 'Administrador' : role === 'teacher' ? 'Marina Souza' : (this.loginName.trim() || 'Ana Clara');
+    const email = this.loginEmail.trim().toLowerCase() || this.activeUserEmail;
+    const registered = this.simulatedUsers.find(user => user.email.toLowerCase() === email);
+    this.activeUserEmail = email;
+    this.activeUserName = this.loginName.trim() || registered?.name || email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
     this.facade.navigate(role === 'teacher' ? 'teacher' : 'home');
     this.teacherTab = 'overview';
     this.adminTab = 'overview';
@@ -127,9 +142,25 @@ export class App {
     this.addLog('Usuário removido', this.activeUserName, user.name);
   }
 
-  addLog(action: string, actor: string, detail: string): void {
-    this.systemLogs = [{id:this.newId(),action,actor,detail,time:new Date().toLocaleString('pt-BR')}, ...this.systemLogs].slice(0,100);
+  addLog(action: string, actor: string, detail: string, email = this.activeUserEmail): void {
+    this.systemLogs = [{id:this.newId(),action,actor,email,detail,time:new Date().toLocaleString('pt-BR')}, ...this.systemLogs].slice(0,100);
     this.persistLocal('ediverso-logs', this.systemLogs);
+  }
+
+  moduleTeacherName(module: LearningModule): string {
+    return this.moduleOwners[String(module.id)] || 'Conteúdo institucional';
+  }
+
+  get adminTeacherMetrics() {
+    return this.simulatedUsers.filter(user => user.role === 'teacher').map((teacher, index) => {
+      const ownedModules = this.facade.allModules.filter(module => this.moduleTeacherName(module) === teacher.name);
+      const base = this.demoClassMetrics[index % this.demoClassMetrics.length];
+      const enrolled = Math.max(0, base.students - index * 2);
+      const passed = Math.min(enrolled, Math.round(enrolled * (base.performance / 100)));
+      const failed = enrolled - passed;
+      const completed = Math.min(passed, Math.round(base.completed - index));
+      return { teacher, modules: ownedModules, enrolled, passed, failed, completed, passRate: enrolled ? Math.round(passed / enrolled * 100) : 0 };
+    });
   }
 
   publishForumPost(): void {
@@ -306,6 +337,7 @@ export class App {
     this.editingModule.activities = (this.editingModule.activities ?? []).filter(activity => activity.title.trim() && activity.instructions.trim());
     this.editingModule.resources = (this.editingModule.resources ?? []).filter(resource => resource.title.trim() && resource.url.trim());
     this.facade.saveModule(this.editingModule);
+    if (!this.isAdmin) { this.moduleOwners[String(this.editingModule.id)] = this.activeUserName; this.persistLocal('ediverso-module-owners', this.moduleOwners); }
     this.addLog('Conteúdo salvo', this.activeUserName, this.editingModule.title);
     this.editingModule = null;
     this.teacherTab = 'content';
@@ -381,6 +413,7 @@ export class App {
       return;
     }
     this.facade.saveModule({ ...module, published: module.published === false });
+    if (!this.isAdmin && !this.moduleOwners[String(module.id)]) { this.moduleOwners[String(module.id)] = this.activeUserName; this.persistLocal('ediverso-module-owners', this.moduleOwners); }
     this.addLog(module.published === false ? 'Conteúdo publicado' : 'Conteúdo despublicado', this.activeUserName, module.title);
   }
 
