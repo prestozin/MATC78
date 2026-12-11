@@ -767,3 +767,24 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
   .forum-post-author-column{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:0 0 10px;border-right:0;border-bottom:1px solid var(--line)}
   .forum-post-author-column .forum-reply-count{margin-left:auto}
 }
+
+
+/* Login com credenciais e painel consolidado de acompanhamento docente. */
+.login-field input[type="password"],.login-field input[type="email"]{letter-spacing:normal}
+.login-field input[type="password"]:focus,.login-field input[type="email"]:focus{outline:2px solid var(--blue);outline-offset:1px}
+.content-owner{display:block;margin-top:4px;color:var(--muted);font-size:10px;font-weight:800}
+.admin-teacher-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.admin-teacher-metric-card{min-width:0;padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.admin-teacher-metric-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--line)}
+.admin-teacher-metric-heading>div{display:flex;align-items:center;gap:10px;min-width:0}
+.admin-teacher-metric-heading>div>span:last-child{display:grid;gap:2px;min-width:0}
+.admin-teacher-metric-heading strong{font-size:13px}
+.admin-teacher-metric-heading small{overflow-wrap:anywhere;color:var(--muted);font-size:10px}
+.admin-teacher-metric-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 0}
+.admin-teacher-metric-stats>div{display:grid;gap:2px;padding:10px;border-radius:10px;background:var(--soft)}
+.admin-teacher-metric-stats strong{font-size:21px}
+.admin-teacher-metric-stats small{color:var(--muted);font-size:10px}
+.admin-teacher-module-list{display:grid;gap:5px;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}
+.admin-teacher-module-list>strong{font-size:11px}
+.admin-teacher-module-list>span,.admin-teacher-module-list>small{color:var(--muted);font-size:10px}
+@media(max-width:760px){.admin-teacher-metrics{grid-template-columns:1fr}}
