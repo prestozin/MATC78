@@ -1,4 +1,4 @@
-<div class="app-shell" [class.teacher-mode]="isTeacher">
+<div class="app-shell" [class.teacher-mode]="isTeacher || isAdmin">
   @if (!isLogin) {
     <header class="topbar">
       <a class="brand" href="#" (click)="$event.preventDefault(); backToWorkspace()"><span class="brand-mascot" aria-hidden="true"><span class="mascot-face"><i></i><i></i><b></b></span></span><span>Ediverso</span></a>
