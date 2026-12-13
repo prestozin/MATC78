@@ -257,7 +257,7 @@
           <div class="teacher-module-list">
             @for (module of facade.allModules; track module.id) {
               <article class="teacher-module-card">
-                <div class="teacher-module-card-top"><span class="teacher-module-number">{{ module.id }}</span><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span></div>
+                <div class="teacher-module-card-top"><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span><span class="teacher-module-number">{{ module.id }}</span></div>
                 <div class="teacher-module-copy"><span class="unit-label">{{ module.axis ?? 'Eixo não definido' }} · {{ module.grade ?? 'Ano não definido' }}</span><h3>{{ module.title }}</h3><p>{{ module.description }}</p></div>
                 <div class="teacher-module-meta"><span>{{ module.stages.length }} lições</span><span>{{ module.quiz.length }} perguntas</span><span>{{ module.activities?.length ?? 0 }} atividades</span><span>{{ module.resources?.length ?? 0 }} materiais</span></div>
                 <div class="teacher-card-actions"><button class="teacher-small-button" (click)="editModule(module)">Editar conteúdo</button><button class="teacher-secondary-button" (click)="toggleModuleInsights(module)">{{ expandedModuleInsights === module.id ? 'Ocultar métricas' : 'Ver métricas e logs' }}</button><button class="teacher-secondary-button" (click)="togglePublication(module)">{{ module.published === false ? 'Publicar' : 'Despublicar' }}</button>@if (module.id > 5) {<button class="teacher-danger-button" (click)="deleteModule(module)">Excluir</button>}</div>
