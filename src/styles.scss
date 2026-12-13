@@ -812,3 +812,5 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 .admin-stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:760px){.forum-toolbar{align-items:stretch}.forum-new-post{flex:1}.forum-filter-toggle{min-height:43px}.forum-post-moderation{grid-column:1}.content-insight-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.forum-toolbar{gap:7px}.forum-filter-toggle{padding:9px}.forum-filter-toggle span{display:none}}
+
+.teacher-overview-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.teacher-overview-extra .admin-info-card{min-width:0}@media(max-width:760px){.teacher-overview-extra{grid-template-columns:1fr}}
