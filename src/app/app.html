@@ -246,7 +246,7 @@
           </div>
           <div class="teacher-overview-extra">
             <article class="admin-info-card"><h3>Indicadores de aprendizagem</h3><div class="content-insight-stats"><div><strong>{{ demoTotalStudents }}</strong><small>alunos acompanhados</small></div><div><strong>{{ demoTotalCompletions }}</strong><small>conclusões</small></div><div><strong>{{ demoAveragePerformance }}%</strong><small>aproveitamento médio</small></div><div><strong>{{ demoTotalEnrollments }}</strong><small>participações</small></div></div><button class="teacher-text-button" (click)="teacherTab = 'metrics'">Ver métricas detalhadas →</button></article>
-            <article class="admin-info-card teacher-students-overview"><h3>Alunos e progresso</h3><p>Acompanhe o avanço individual dos estudantes.</p>@for (student of teacherStudentsProgress; track student.id) {<div class="teacher-student-progress-row"><span class="profile-role-icon student-icon">{{ student.name.charAt(0) }}</span><span class="teacher-student-copy"><strong>{{ student.name }}</strong><small>{{ student.completed }}/{{ student.total }} módulos · {{ student.performance }}% de aproveitamento</small><i class="goal-track"><b [style.width.%]="student.progressPercent"></b></i></span><small class="teacher-student-last">{{ student.lastActivity }}</small></div>}</article>
+            <article class="admin-info-card"><h3>Participação dos estudantes</h3><div class="content-insight-stats"><div><strong>{{ teacherStudentsProgress.length }}</strong><small>alunos acompanhados</small></div><div><strong>{{ demoOverallCompletionRate }}%</strong><small>trilha concluída</small></div></div></article>
             <article class="admin-info-card"><h3>Resumo dos conteúdos</h3><div class="admin-compact-row"><span class="profile-role-icon">✓</span><span><strong>{{ facade.allModules.filter(module => module.published !== false).length }} publicados</strong><small>Disponíveis aos estudantes</small></span></div><div class="admin-compact-row"><span class="profile-role-icon teacher-icon">✎</span><span><strong>{{ facade.allModules.filter(module => module.published === false).length }} rascunhos</strong><small>Em preparação ou revisão</small></span></div><div class="admin-compact-row"><span class="profile-role-icon student-icon">▤</span><span><strong>{{ totalActivities }} atividades</strong><small>Distribuídas nos módulos</small></span></div></article>
           </div>
         }
@@ -358,7 +358,8 @@
                 @if (module.activities?.length) {
                   <div class="activity-preview-list">
                     @for (activity of module.activities; track activity.id) {
-                      <div><strong>{{ activity.title }}</strong><small>{{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Reflexão individual' : activity.type === 'collaborative' ? 'Atividade colaborativa' : 'Criação livre' }}</small></div>
+                      <div class="activity-preview-heading"><strong>{{ activity.title }}</strong><small>{{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Reflexão individual' : activity.type === 'collaborative' ? 'Atividade colaborativa' : 'Criação livre' }}</small></div>
+                      <div class="activity-metric-strip"><span><strong>{{ activityMetrics(module, $index).participants }}</strong><small>participantes</small></span><span><strong>{{ activityMetrics(module, $index).completed }}</strong><small>concluíram</small></span><span><strong>{{ activityMetrics(module, $index).completionRate }}%</strong><small>conclusão</small></span><span><strong>{{ activityMetrics(module, $index).performance }}%</strong><small>desempenho</small></span></div>
                     }
                   </div>
                 } @else {
@@ -370,27 +371,44 @@
         }
 
         @if (teacherTab === 'reports') {
-          <div class="teacher-heading"><div><span class="eyebrow">ACOMPANHAMENTO DA APRENDIZAGEM</span><h2>Desempenho</h2><p>Acompanhe o avanço nas atividades e módulos.</p></div></div>
-          <div class="teacher-metrics"><article><span class="metric-icon green">✓</span><strong>{{ facade.completedCount() }}</strong><small>módulos concluídos</small></article><article><span class="metric-icon yellow">★</span><strong>{{ facade.progress().stars }}</strong><small>estrelas conquistadas</small></article><article><span class="metric-icon blue">↗</span><strong>{{ facade.progressPercent() }}%</strong><small>da trilha publicada concluída</small></article></div>
-          <h3 class="teacher-subheading">Progresso por módulo</h3>
-          @for (module of facade.studentModules; track module.id) {
-            <div class="report-module"><div><strong>{{ module.title }}</strong><span>{{ facade.progress().completed.includes(module.id) ? 'Concluído' : module.id <= facade.progress().unlocked ? 'Disponível' : 'Bloqueado' }}</span></div><div class="goal-track"><i [style.width.%]="facade.progress().completed.includes(module.id) ? 100 : 0"></i></div></div>
-          }
+          <div class="teacher-heading"><div><span class="eyebrow">ACOMPANHAMENTO DA APRENDIZAGEM</span><h2>Desempenho dos alunos</h2><p>Pesquise um estudante e consulte seus principais indicadores de aprendizagem.</p></div></div>
+          <div class="teacher-metrics report-overview-metrics">
+            <article><span class="metric-icon green">♙</span><strong>{{ teacherStudentsProgress.length }}</strong><small>alunos acompanhados</small></article>
+            <article><span class="metric-icon yellow">★</span><strong>{{ demoAveragePerformance }}%</strong><small>aproveitamento médio</small></article>
+            <article><span class="metric-icon blue">↗</span><strong>{{ demoOverallCompletionRate }}%</strong><small>conclusão média da trilha</small></article>
+          </div>
+          <label class="student-search"><span>⌕</span><input type="search" [value]="studentSearch" (input)="studentSearch = $any($event.target).value" placeholder="Pesquisar aluno pelo nome..." aria-label="Pesquisar aluno pelo nome"></label>
+          <div class="student-performance-list">
+            @for (student of filteredTeacherStudents; track student.id) {
+              <article class="student-performance-card">
+                <div class="student-performance-heading">
+                  <span class="profile-role-icon student-icon">{{ student.name.charAt(0) }}</span>
+                  <div><strong>{{ student.name }}</strong><small>{{ student.email }}</small></div>
+                  <button class="teacher-secondary-button" (click)="toggleStudentDetails(student.id)">{{ expandedStudentId === student.id ? 'Ocultar detalhes' : 'Ver métricas detalhadas' }}</button>
+                </div>
+                <div class="student-performance-stats">
+                  <div><strong>{{ student.completed }}/{{ student.total }}</strong><small>Módulos concluídos</small></div>
+                  <div><strong>{{ student.performance }}%</strong><small>Aproveitamento</small></div>
+                  <div><strong>{{ student.progressPercent }}%</strong><small>Progresso da trilha</small></div>
+                </div>
+                @if (expandedStudentId === student.id) {
+                  <div class="student-performance-details">
+                    <div><span>Módulos não concluídos</span><strong>{{ student.total - student.completed }}</strong></div>
+                    <div><span>Última atividade</span><strong>{{ student.lastActivity }}</strong></div>
+                    <div><span>Participação</span><strong>{{ student.completed + 2 }} atividades</strong></div>
+                    <div><span>Taxa de conclusão</span><strong>{{ student.progressPercent }}%</strong></div>
+                  </div>
+                  <div class="metrics-progress-label"><span>Progresso individual</span><strong>{{ student.progressPercent }}%</strong></div><div class="goal-track"><i [style.width.%]="student.progressPercent"></i></div>
+                }
+              </article>
+            }
+            @if (!filteredTeacherStudents.length) { <div class="editor-empty">Nenhum aluno encontrado com esse nome.</div> }
+          </div>
         }
 
         @if (teacherTab === 'metrics') {
           <div class="teacher-heading"><div><span class="eyebrow">VISÃO DA TURMA</span><h2>Métricas de aprendizagem</h2><p>Acompanhe participação, conclusão e desempenho por módulo.</p></div></div>
           
-          <div class="teacher-section-heading"><div><h3>Alunos e progresso individual</h3><p>Desempenho, módulos concluídos e atividade recente de cada estudante.</p></div></div>
-          <div class="metrics-module-list teacher-student-list">
-            @for (student of teacherStudentsProgress; track student.id) {
-              <article class="metrics-module-card teacher-student-metric-card">
-                <div class="metrics-module-heading"><div><span class="unit-label">ESTUDANTE</span><h3>{{ student.name }}</h3><small>{{ student.email }}</small></div><strong>{{ student.performance }}% <small>aproveitamento</small></strong></div>
-                <div class="metrics-counts"><div><strong>{{ student.completed }}/{{ student.total }}</strong><span>módulos concluídos</span></div><div><strong>{{ student.total - student.completed }}</strong><span>não concluídos</span></div><div><strong>{{ student.lastActivity }}</strong><span>última atividade</span></div></div>
-                <div class="metrics-progress-label"><span>Progresso da trilha</span><strong>{{ student.progressPercent }}%</strong></div><div class="goal-track"><i [style.width.%]="student.progressPercent"></i></div>
-              </article>
-            }
-          </div>
           <div class="teacher-section-heading"><div><h3>Resultados por módulo</h3><p>Indicadores consolidados de participação e conclusão.</p></div></div>
           <div class="teacher-metrics metrics-summary">
             <article><span class="metric-icon green">♙</span><strong>{{ demoTotalStudents }}</strong><small>alunos na turma</small></article>
