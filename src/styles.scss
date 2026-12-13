@@ -940,3 +940,8 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 /* Mídia e perguntas integradas à atividade principal da lição. */
 .lesson-media-activity{display:grid;gap:14px;margin:24px 0 8px;padding:18px;border:2px solid #d8edc8;border-radius:16px;background:var(--soft)}
 .lesson-media-heading{display:flex;align-items:center;gap:12px}.lesson-media-heading>span{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#dff2d2;color:var(--green-dark);font-size:19px}.lesson-media-heading strong,.lesson-media-heading small{display:block}.lesson-media-heading strong{font-size:14px}.lesson-media-heading small{color:var(--muted);font-size:11px}.lesson-media-activity .student-audio-player{margin:0}.lesson-media-open{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:10px 15px;border-radius:10px;background:var(--green);color:#fff;font-size:12px;font-weight:900;text-decoration:none}.lesson-media-questions{display:grid;gap:8px;padding-top:8px;border-top:1px solid var(--line)}.lesson-media-questions>.eyebrow{margin-bottom:0}.lesson-media-questions .quiz-question{padding:12px 0;border-top:0}.lesson-media-questions .quiz-question h3{font-size:14px}
+
+
+/* Player de vídeo incorporado à atividade da lição. */
+.lesson-video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#111}
+.lesson-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
