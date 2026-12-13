@@ -25,8 +25,8 @@ export class LearningContentService {
           'm1-audio-poema', 'm1-video-indigena', 'm2-audio-bolinho',
           'm2-video-respeito', 'm4-audio-acessibilidade', 'm5-video-afrominuto'
         ]);
-        const seedResources = seedModule?.resources ?? [];
-        const savedResources = (savedModule.resources ?? []).filter(resource => !migratedMediaIds.has(resource.id));
+        const seedResources = (seedModule?.resources ?? []).filter(resource => resource.type !== 'image');
+        const savedResources = (savedModule.resources ?? []).filter(resource => !migratedMediaIds.has(resource.id) && resource.type !== 'image');
         const resourcesById = new Map(seedResources.map(resource => [resource.id, resource]));
         savedResources.forEach(resource => resourcesById.set(resource.id, resource));
 
