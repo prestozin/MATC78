@@ -456,6 +456,39 @@
       <div class="stage-nav">@for (stage of facade.currentModule().stages; track stage.title; let index = $index) {<button class="stage-pill" [class.active]="facade.currentStage() === index" [class.done]="facade.currentStage() > index" (click)="facade.setStage(index)">{{ index + 1 }}</button>}<button class="stage-pill quiz-stage" [class.active]="facade.isQuizStage()" (click)="facade.setStage('quiz')">★</button></div>
       @if (!facade.isQuizStage()) {
         <article class="lesson-body"><span class="eyebrow">VAMOS DESCOBRIR</span><h2>{{ facade.currentModule().stages[facade.currentStage()].title }}</h2><p>{{ facade.currentModule().stages[facade.currentStage()].body }}</p>@if (facade.currentModule().stages[facade.currentStage()].callout) {<div class="lesson-callout">💡 {{ facade.currentModule().stages[facade.currentStage()].callout }}</div>}<p>Pense em como essa ideia aparece no seu dia a dia. Aprender também é observar, conversar e experimentar.</p>
+          @if (facade.currentModule().stages[facade.currentStage()].media; as media) {
+            <section class="lesson-media-activity">
+              <div class="lesson-media-heading"><span>{{ media.type === 'audio' ? '♫' : '▶' }}</span><div><strong>{{ media.title }}</strong><small>{{ media.type === 'audio' ? 'Ouça com atenção' : 'Assista com atenção' }}</small></div></div>
+              @if (media.type === 'audio') {
+                <audio class="student-audio-player" controls preload="metadata" [src]="media.url">Seu navegador não oferece suporte à reprodução de áudio.</audio>
+              } @else {
+                <a class="lesson-media-open" [href]="media.url" target="_blank" rel="noopener noreferrer">Assistir ao vídeo ↗</a>
+              }
+              <div class="lesson-media-questions">
+                <span class="eyebrow">AGORA, RESPONDA</span>
+                @for (question of facade.currentModule().stages[facade.currentStage()].mediaQuestions ?? []; track question.q; let mediaQuestionIndex = $index) {
+                  <div class="quiz-question">
+                    <h3>{{ question.q }}</h3>
+                    @for (option of question.opts; track option; let optionIndex = $index) {
+                      <button type="button" class="quiz-option"
+                        [class.correct]="facade.isAnswered((facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex) && optionIndex === question.a"
+                        [class.wrong]="facade.isWrong((facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex, optionIndex)"
+                        [disabled]="facade.isAnswered((facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex) || facade.quizSubmitted()"
+                        (click)="facade.answerQuestion((facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex, optionIndex)">
+                        <span class="option-letter">{{ 'ABC'[optionIndex] }}</span><span>{{ option }}</span>
+                        <span class="option-result">{{ facade.isAnswered((facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex) && optionIndex === question.a ? '✓' : facade.isWrong((facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex, optionIndex) ? '✕' : '' }}</span>
+                      </button>
+                    }
+                    @if (facade.isAnswered((facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex)) {
+                      <div class="feedback" [class.good]="facade.quizAnswers()[(facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex] === question.a" [class.bad]="facade.quizAnswers()[(facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex] !== question.a">
+                        <strong>{{ facade.quizAnswers()[(facade.currentModule().stages[facade.currentStage()].mediaQuestionStart ?? 0) + mediaQuestionIndex] === question.a ? 'Muito bem!' : 'Vamos aprender juntos!' }}</strong>{{ question.why }}
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </section>
+          }
           @if (facade.currentModule().activities?.length) {<div class="student-extra-section"><span class="eyebrow">MÃO NA MASSA</span><h3>Atividades deste módulo</h3>@for (activity of facade.currentModule().activities ?? []; track activity.id) {<article class="student-activity"><strong>{{ activity.title }}</strong><span>{{ activity.type === 'logic' ? 'Desafio de lógica' : activity.type === 'reflection' ? 'Pense e reflita' : activity.type === 'collaborative' ? 'Faça em grupo' : 'Criação livre' }}</span><p>{{ activity.instructions }}</p></article>}</div>}
           @if (facade.currentModule().resources?.length) {<div class="student-extra-section"><span class="eyebrow">PARA EXPLORAR</span><h3>Materiais complementares</h3>@for (resource of facade.currentModule().resources ?? []; track resource.id) {<article class="student-resource" [class.student-resource-media]="resource.type === 'audio' || resource.type === 'video' || resource.type === 'image'">
                   <div class="student-resource-heading"><span>{{ resource.type === 'video' ? '▶' : resource.type === 'audio' ? '♫' : resource.type === 'pdf' ? '▤' : resource.type === 'image' ? '▧' : '↗' }}</span><div><strong>{{ resource.title }}</strong><small>{{ resource.type === 'pdf' ? 'PDF / e-book' : resource.type === 'image' ? 'Imagem / infográfico' : resource.type === 'video' ? 'Vídeo' : resource.type === 'audio' ? 'Áudio' : 'Recurso externo' }}</small></div></div>
