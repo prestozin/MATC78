@@ -32,6 +32,8 @@ export class App {
   expandedModuleInsights: number | null = null;
   studentSearch = '';
   expandedStudentId: string | null = null;
+  studentModuleFilter: number | null = null;
+  adminTeacherStudentsId: string | null = null;
   loginRole: 'admin' | 'teacher' | 'student' = 'admin';
   loginName = '';
   loginEmail = 'admin@ediverso.edu.br';
@@ -232,6 +234,25 @@ export class App {
 
   toggleStudentDetails(studentId: string): void {
     this.expandedStudentId = this.expandedStudentId === studentId ? null : studentId;
+  }
+
+  openModuleStudents(module: LearningModule): void {
+    this.studentModuleFilter = module.id;
+    this.studentSearch = '';
+    this.expandedStudentId = null;
+    this.teacherTab = 'reports';
+    this.facade.navigate('teacher');
+  }
+
+  clearStudentModuleFilter(): void {
+    this.studentModuleFilter = null;
+    this.studentSearch = '';
+  }
+
+  toggleAdminTeacherStudents(teacherId: string): void {
+    this.adminTeacherStudentsId = this.adminTeacherStudentsId === teacherId ? null : teacherId;
+    this.studentSearch = '';
+    this.expandedStudentId = null;
   }
 
   activityMetrics(module: LearningModule, activityIndex: number) {
