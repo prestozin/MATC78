@@ -906,3 +906,11 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 .forum-post-top .forum-delete-discussion{margin-left:auto;flex:0 0 auto;min-height:30px;padding:6px 10px;font-size:10px}
 .forum-post-moderation{display:none!important}
 @media(max-width:760px){.student-filter-context{align-items:flex-start;flex-direction:column}.forum-post-top{flex-wrap:wrap}.forum-post-top .forum-delete-discussion{margin-left:0}}
+
+
+/* Ajustes finais nos cartões de conteúdo e no destaque da ação de publicação. */
+.teacher-module-card-top{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:nowrap!important;gap:9px!important;direction:ltr!important}
+.teacher-module-card-top .publish-state{order:0!important;flex:0 0 auto!important;margin:0!important;white-space:nowrap!important}
+.teacher-module-card-top .teacher-module-number{order:1!important;flex:0 0 auto!important;margin:0!important}
+.teacher-card-actions .teacher-danger-button{background:#c93636!important;border:1px solid #ad2929!important;color:#fff!important}
+@media(max-width:620px){.welcome-card .primary-button{font-size:11px!important;padding:10px 11px!important;gap:6px!important}.welcome-card .primary-button .primary-button-label{font-size:11px!important;letter-spacing:.15px!important}.welcome-card .primary-button .primary-button-arrow{font-size:15px!important}}
