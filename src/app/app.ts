@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { LearningFacade } from './core/facades/learning.facade';
 import { LearningModule, QuizQuestion } from './models/learning.models';
 
-type ForumReply = { id: string; author: string; body: string; createdAt: string };
+type ForumReply = { id: string; author: string; body: string; createdAt: string; role?: string };
 type ForumPost = { id: string; title: string; body: string; author: string; role: string; category: string; createdAt: string; replies: ForumReply[] };
 type SimulatedUser = { id: string; name: string; email: string; role: 'teacher' | 'student'; status: 'Ativo' | 'Pendente'; createdAt: string };
 type SystemLog = { id: string; action: string; actor: string; email: string; profile?: string; detail: string; time: string };
@@ -169,7 +169,10 @@ export class App {
 
   get teachersFromCommunity(): SimulatedUser[] {
     const teachers = this.simulatedUsers.filter(user => user.role === 'teacher');
-    const authors = [...this.forumPosts.flatMap(post => [post.author, ...post.replies.map(reply => reply.author)])];
+    const authors = this.forumPosts.flatMap(post => [
+      ...(post.role === 'Professor' ? [post.author] : []),
+      ...post.replies.filter(reply => reply.role === 'Professor' || /^prof\.?\s/i.test(reply.author)).map(reply => reply.author)
+    ]);
     for (const [index, rawName] of authors.entries()) {
       const name = rawName.replace(/^prof\.?\s*/i, '').trim();
       if (!name || teachers.some(user => user.name.toLowerCase() === name.toLowerCase() || user.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(user.name.toLowerCase()))) continue;
@@ -253,7 +256,7 @@ export class App {
   replyToPost(postId: string, body: string): void {
     const message = body.trim();
     if (!message) return;
-    this.forumPosts = this.forumPosts.map(post => post.id === postId ? {...post,replies:[...post.replies,{id:this.newId(),author:this.activeUserName,body:message,createdAt:new Date().toLocaleString('pt-BR')}] } : post);
+    this.forumPosts = this.forumPosts.map(post => post.id === postId ? {...post,replies:[...post.replies,{id:this.newId(),author:this.activeUserName,body:message,role:this.profileLabel(this.activeProfile),createdAt:new Date().toLocaleString('pt-BR')}] } : post);
     this.persistLocal('ediverso-forum', this.forumPosts);
     this.addLog('Resposta no fórum', this.activeUserName, 'Resposta adicionada a uma discussão');
   }
