@@ -814,3 +814,42 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 @media(max-width:420px){.forum-toolbar{gap:7px}.forum-filter-toggle{padding:9px}.forum-filter-toggle span{display:none}}
 
 .teacher-overview-extra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}.teacher-overview-extra .admin-info-card{min-width:0}@media(max-width:760px){.teacher-overview-extra{grid-template-columns:1fr}}
+
+
+/* Correções de alinhamento, contraste e acompanhamento docente. */
+.teacher-metrics article{grid-template-columns:34px minmax(0,1fr);min-width:0}
+.teacher-metrics article strong,.teacher-metrics article small{min-width:0;overflow-wrap:normal;word-break:normal}
+.teacher-metrics .metric-icon{width:34px;height:34px;flex-shrink:0;align-self:start}
+.admin-stat-grid article{min-width:0;grid-template-columns:32px minmax(0,1fr)}
+.admin-stat-grid article span:first-child{display:grid;place-items:center;min-width:32px;max-width:32px}
+.admin-stat-grid article strong,.admin-stat-grid article small{min-width:0;overflow-wrap:anywhere}
+.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.primary-button .primary-button-label{padding:0;white-space:nowrap}
+.primary-button .primary-button-arrow{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0;line-height:1}
+.teacher-module-card-top{justify-content:flex-start;gap:10px}
+.teacher-danger-button{background:#b93630;color:#fff;border:1px solid #a52d28;box-shadow:0 2px 0 #8f2722}
+.teacher-danger-button:hover{background:#9f2d28;color:#fff}
+.forum-post-moderation .teacher-danger-button{background:#b93630;color:#fff}
+.teacher-students-overview>p{margin:-5px 0 10px;color:var(--muted);font-size:11px}
+.teacher-student-progress-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.teacher-student-copy{display:grid;flex:1;min-width:0;gap:3px}
+.teacher-student-copy strong{font-size:12px}
+.teacher-student-copy small,.teacher-student-last{font-size:10px;color:var(--muted)}
+.teacher-student-copy .goal-track{height:6px;margin-top:3px}
+.teacher-student-copy .goal-track b{display:block;height:100%;border-radius:99px;background:var(--green)}
+.teacher-student-last{flex:0 0 auto;text-align:right}
+.teacher-student-metric-card .metrics-module-heading small{display:block;color:var(--muted);font-size:10px}
+@media(max-width:760px){
+ .teacher-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .teacher-metrics article{grid-template-columns:30px minmax(0,1fr);column-gap:8px;padding:12px 10px}
+ .teacher-metrics .metric-icon{width:30px;height:30px;font-size:14px}
+ .teacher-metrics article strong{font-size:21px}
+ .teacher-metrics article small{font-size:9px;line-height:1.25}
+ .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-stat-grid article{grid-template-columns:28px minmax(0,1fr);column-gap:7px;padding:12px 10px}
+ .admin-stat-grid article span:first-child{min-width:28px;max-width:28px}
+ .primary-button{max-width:100%;font-size:11px;padding:12px 13px;gap:7px}
+ .teacher-module-row{flex-wrap:wrap}
+ .teacher-module-copy{flex:1 1 calc(100% - 110px)}
+ .teacher-student-last{display:none}
+}
