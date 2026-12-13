@@ -28,6 +28,8 @@ export class App {
   showForumFilters = false;
   showForumComposer = false;
   expandedModuleInsights: number | null = null;
+  studentSearch = '';
+  expandedStudentId: string | null = null;
   loginRole: 'admin' | 'teacher' | 'student' = 'admin';
   loginName = '';
   loginEmail = 'admin@ediverso.edu.br';
@@ -182,6 +184,23 @@ export class App {
     return teachers;
   }
 
+  get filteredTeacherStudents(): StudentProgressMetric[] {
+    const query = this.studentSearch.trim().toLocaleLowerCase('pt-BR');
+    return this.teacherStudentsProgress.filter(student => !query || student.name.toLocaleLowerCase('pt-BR').includes(query));
+  }
+
+  toggleStudentDetails(studentId: string): void {
+    this.expandedStudentId = this.expandedStudentId === studentId ? null : studentId;
+  }
+
+  activityMetrics(module: LearningModule, activityIndex: number) {
+    const base = this.moduleMetrics(module);
+    const participants = Math.max(0, base.enrolled - (activityIndex % 4) * 2);
+    const completionRate = Math.max(48, Math.min(98, base.completionRate - activityIndex * 4 + 6));
+    const completed = Math.round(participants * completionRate / 100);
+    return { participants, completed, completionRate, performance: Math.max(55, Math.min(99, base.performance - activityIndex * 3 + 4)), averageAttempts: 1 + (activityIndex % 3) };
+  }
+
   get teacherStudentsProgress(): StudentProgressMetric[] {
     const defaultStudents = [
       {id:'student-3',name:'Lucas Santos',email:'lucas@ediverso.edu.br',role:'student' as const,status:'Ativo' as const,createdAt:'10/12/2026'},
@@ -312,6 +331,11 @@ export class App {
     });
   }
 
+  get demoOverallCompletionRate(): number {
+    const metrics = this.demoModuleMetrics;
+    return metrics.length ? Math.round(metrics.reduce((total, metric) => total + metric.completionRate, 0) / metrics.length) : 0;
+  }
+
   get demoTotalStudents(): number {
     return Math.max(0, ...this.demoModuleMetrics.map(metric => metric.students));
   }
@@ -435,7 +459,7 @@ export class App {
     this.editingModule.resources = (this.editingModule.resources ?? []).filter(resource => resource.title.trim() && resource.url.trim());
     this.facade.saveModule(this.editingModule);
     if (!this.isAdmin) { this.moduleOwners[String(this.editingModule.id)] = this.activeUserName; this.persistLocal('ediverso-module-owners', this.moduleOwners); }
-    this.addLog('Conteúdo salvo', this.activeUserName, this.editingModule.title);
+    this.addLog('Conteúdo salvo', this.activeUserName, `${this.editingModule.title} · ${this.editingModule.activities?.length ?? 0} atividades, ${this.editingModule.stages.length} lições e ${this.editingModule.quiz.length} questões`);
     this.editingModule = null;
     this.teacherTab = 'content';
     if (this.isAdmin) this.facade.navigate('home');
