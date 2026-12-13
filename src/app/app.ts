@@ -27,6 +27,8 @@ export class App {
   newForumCategory = 'Geral';
   showForumFilters = false;
   showForumComposer = false;
+  showUserComposer = false;
+  logActionFilter = 'Todas';
   expandedModuleInsights: number | null = null;
   studentSearch = '';
   expandedStudentId: string | null = null;
@@ -58,7 +60,26 @@ export class App {
   teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
 
-  constructor(readonly facade: LearningFacade) {}
+  constructor(readonly facade: LearningFacade) {
+    this.ensureSampleLogs();
+  }
+
+  private ensureSampleLogs(): void {
+    const samples: SystemLog[] = [
+      {id:'sample-log-publish',action:'Publicação no fórum',actor:'Marina Souza',email:'marina@ediverso.edu.br',profile:'Professor',detail:'Compartilhou uma proposta de atividade sobre diversidade cultural.',time:'13/12/2026 10:35'},
+      {id:'sample-log-reply',action:'Resposta no fórum',actor:'João Martins',email:'joao@ediverso.edu.br',profile:'Professor',detail:'Respondeu à discussão “Como trabalhar diversidade cultural em sala?”.',time:'13/12/2026 10:22'},
+      {id:'sample-log-complete',action:'Atividade concluída',actor:'Ana Clara',email:'ana@ediverso.edu.br',profile:'Aluno',detail:'Concluiu a atividade “Sequência de comandos”.',time:'13/12/2026 09:48'},
+      {id:'sample-log-module',action:'Módulo concluído',actor:'Pedro Henrique',email:'pedro@ediverso.edu.br',profile:'Aluno',detail:'Concluiu o módulo “Primeiros passos na lógica”.',time:'13/12/2026 09:10'},
+      {id:'sample-log-published',action:'Módulo publicado',actor:'Marina Souza',email:'marina@ediverso.edu.br',profile:'Professor',detail:'Publicou o módulo “Lógica no cotidiano” para os estudantes.',time:'12/12/2026 16:40'},
+      {id:'sample-log-save',action:'Conteúdo salvo',actor:'Marina Souza',email:'marina@ediverso.edu.br',profile:'Professor',detail:'Atualizou lições e questões de avaliação do módulo “Lógica no cotidiano”.',time:'12/12/2026 15:55'}
+    ];
+    const existing = new Set(this.systemLogs.map(log => log.id));
+    const missing = samples.filter(log => !existing.has(log.id));
+    if (missing.length) {
+      this.systemLogs = [...missing, ...this.systemLogs].slice(0,100);
+      this.persistLocal('ediverso-logs', this.systemLogs);
+    }
+  }
 
   private loadLocal<T>(key: string, fallback: T): T {
     try {
@@ -80,6 +101,13 @@ export class App {
   }
 
   loginAs(role: 'admin' | 'teacher' | 'student'): void {
+    this.activeSection = 'app';
+    this.showUserComposer = false;
+    this.showForumComposer = false;
+    this.editingModule = null;
+    this.expandedModuleInsights = null;
+    this.teacherTab = 'overview';
+    this.adminTab = 'overview';
     this.activeProfile = role;
     this.isAdmin = role === 'admin';
     this.isTeacher = role === 'teacher';
@@ -90,8 +118,6 @@ export class App {
     this.activeUserEmail = email;
     this.activeUserName = this.loginName.trim() || registered?.name || email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
     this.facade.navigate(role === 'teacher' ? 'teacher' : 'home');
-    this.teacherTab = 'overview';
-    this.adminTab = 'overview';
     this.addLog('Acesso realizado', this.activeUserName, `Entrou no ambiente como ${this.profileLabel(role)}`);
   }
 
@@ -131,6 +157,11 @@ export class App {
     this.facade.navigate(this.isTeacher ? 'teacher' : 'home');
   }
 
+  openUserComposer(): void {
+    this.adminTab = 'users';
+    this.showUserComposer = true;
+  }
+
   addUser(): void {
     const name = this.newUserName.trim();
     const email = this.newUserEmail.trim();
@@ -138,18 +169,20 @@ export class App {
       this.facade.showToast('Informe nome e e-mail válidos.');
       return;
     }
+    if (!confirm(`Confirma o cadastro de ${name} como ${this.newUserRole === 'teacher' ? 'professor' : 'aluno'}?`)) return;
     const user = {id:this.newId(),name,email,role:this.newUserRole,status:'Ativo' as const,createdAt:new Date().toLocaleDateString('pt-BR')};
     this.simulatedUsers = [user, ...this.simulatedUsers];
     this.persistLocal('ediverso-users', this.simulatedUsers);
     this.addLog(this.newUserRole === 'teacher' ? 'Professor cadastrado' : 'Aluno cadastrado', this.activeUserName, name);
     this.newUserName = '';
     this.newUserEmail = '';
+    this.showUserComposer = false;
     this.facade.showToast(`${this.newUserRole === 'teacher' ? 'Professor' : 'Aluno'} adicionado(a) com sucesso.`);
   }
 
   removeUser(userId: string): void {
     const user = this.simulatedUsers.find(item => item.id === userId);
-    if (!user) return;
+    if (!user || !confirm(`Deseja remover ${user.name} da plataforma?`)) return;
     this.simulatedUsers = this.simulatedUsers.filter(item => item.id !== userId);
     this.persistLocal('ediverso-users', this.simulatedUsers);
     this.addLog('Usuário removido', this.activeUserName, user.name);
@@ -158,6 +191,14 @@ export class App {
   addLog(action: string, actor: string, detail: string, email = this.activeUserEmail): void {
     this.systemLogs = [{id:this.newId(),action,actor,email,profile:this.profileLabel(this.activeProfile),detail,time:new Date().toLocaleString('pt-BR')}, ...this.systemLogs].slice(0,100);
     this.persistLocal('ediverso-logs', this.systemLogs);
+  }
+
+  get logActionOptions(): string[] {
+    return ['Todas', ...new Set(this.systemLogs.map(log => log.action))];
+  }
+
+  get filteredSystemLogs(): SystemLog[] {
+    return this.logActionFilter === 'Todas' ? this.systemLogs : this.systemLogs.filter(log => log.action === this.logActionFilter);
   }
 
   logProfileLabel(log: SystemLog): string {
@@ -256,7 +297,7 @@ export class App {
   deleteForumPost(postId: string): void {
     if (!this.isAdmin) return;
     const post = this.forumPosts.find(item => item.id === postId);
-    if (!post) return;
+    if (!post || !confirm(`Excluir a discussão “${post.title}” e todas as respostas?`)) return;
     this.forumPosts = this.forumPosts.filter(item => item.id !== postId);
     this.persistLocal('ediverso-forum', this.forumPosts);
     this.addLog('Discussão removida', this.activeUserName, post.title);
@@ -266,7 +307,7 @@ export class App {
     if (!this.isAdmin) return;
     const post = this.forumPosts.find(item => item.id === postId);
     const reply = post?.replies.find(item => item.id === replyId);
-    if (!post || !reply) return;
+    if (!post || !reply || !confirm(`Excluir a resposta de ${reply.author}?`)) return;
     this.forumPosts = this.forumPosts.map(item => item.id === postId ? {...item,replies:item.replies.filter(answer => answer.id !== replyId)} : item);
     this.persistLocal('ediverso-forum', this.forumPosts);
     this.addLog('Resposta removida', this.activeUserName, `Discussão: ${post.title}`);
@@ -354,6 +395,9 @@ export class App {
   }
 
   enterTeacher(): void {
+    this.activeSection = 'app';
+    this.adminTab = 'overview';
+    this.teacherTab = 'overview';
     this.isAdmin = false;
     this.activeProfile = 'teacher';
     this.activeUserName = 'Marina Souza';
@@ -363,6 +407,9 @@ export class App {
   }
 
   enterStudent(): void {
+    this.activeSection = 'app';
+    this.adminTab = 'overview';
+    this.teacherTab = 'overview';
     this.isAdmin = false;
     this.activeProfile = 'student';
     this.activeUserName = 'Ana Clara';
@@ -529,6 +576,8 @@ export class App {
   }
 
   togglePublication(module: LearningModule): void {
+    const action = module.published === false ? 'publicar' : 'despublicar';
+    if (!confirm(`Confirma ${action} o módulo “${module.title}”?`)) return;
     if (module.published !== false && this.facade.allModules.some(item => item.id > module.id && item.published !== false)) {
       this.facade.showToast('Despublique os módulos seguintes primeiro para preservar a sequência.');
       return;
@@ -552,6 +601,7 @@ export class App {
       this.facade.showToast('Remova primeiro os módulos personalizados mais recentes.');
       return;
     }
+    if (!confirm(`Excluir o módulo “${module.title}”? Esta ação não poderá ser desfeita.`)) return;
     this.facade.deleteModule(module.id);
     this.addLog('Conteúdo removido', this.activeUserName, module.title);
   }
