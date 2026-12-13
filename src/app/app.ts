@@ -5,7 +5,8 @@ import { LearningModule, QuizQuestion } from './models/learning.models';
 type ForumReply = { id: string; author: string; body: string; createdAt: string };
 type ForumPost = { id: string; title: string; body: string; author: string; role: string; category: string; createdAt: string; replies: ForumReply[] };
 type SimulatedUser = { id: string; name: string; email: string; role: 'teacher' | 'student'; status: 'Ativo' | 'Pendente'; createdAt: string };
-type SystemLog = { id: string; action: string; actor: string; email: string; detail: string; time: string };
+type SystemLog = { id: string; action: string; actor: string; email: string; profile?: string; detail: string; time: string };
+type StudentProgressMetric = { id: string; name: string; email: string; completed: number; total: number; performance: number; progressPercent: number; lastActivity: string };
 
 @Component({
   selector: 'app-root',
@@ -50,7 +51,7 @@ export class App {
     {id:'log-1',action:'Acesso realizado',actor:'Ana Clara',email:'ana@ediverso.edu.br',detail:'Entrou na área de aprendizagem',time:'11/12/2026 08:30'},
     {id:'log-2',action:'Módulo publicado',actor:'Marina Souza',email:'marina@ediverso.edu.br',detail:'Publicou o módulo 2 para os estudantes',time:'10/12/2026 16:12'},
     {id:'log-3',action:'Aluno cadastrado',actor:'Administrador',email:'admin@ediverso.edu.br',detail:'Cadastrou Pedro Henrique',time:'10/12/2026 14:05'}
-  ]).map(log => ({...log,email:log.email ?? 'Não informado'})).filter(log => !/simulad/i.test(log.action) && !/simulad/i.test(log.detail));
+  ]).map(log => ({...log,email:log.email ?? '',profile:log.profile ?? ''})).filter(log => !/simulad/i.test(log.action) && !/simulad/i.test(log.detail));
   private moduleOwners: Record<string, string> = this.loadLocal<Record<string,string>>('ediverso-module-owners', {});
   teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
@@ -153,8 +154,52 @@ export class App {
   }
 
   addLog(action: string, actor: string, detail: string, email = this.activeUserEmail): void {
-    this.systemLogs = [{id:this.newId(),action,actor,email,detail,time:new Date().toLocaleString('pt-BR')}, ...this.systemLogs].slice(0,100);
+    this.systemLogs = [{id:this.newId(),action,actor,email,profile:this.profileLabel(this.activeProfile),detail,time:new Date().toLocaleString('pt-BR')}, ...this.systemLogs].slice(0,100);
     this.persistLocal('ediverso-logs', this.systemLogs);
+  }
+
+  logProfileLabel(log: SystemLog): string {
+    if (log.profile) return log.profile;
+    const user = this.simulatedUsers.find(item => item.email.toLowerCase() === (log.email ?? '').toLowerCase() || item.name.toLowerCase() === log.actor.toLowerCase());
+    if (user) return this.profileLabel(user.role);
+    if ((log.email ?? '').toLowerCase().startsWith('admin@') || /administrador/i.test(log.actor)) return 'Administrador';
+    if (/prof\.?/i.test(log.actor) || /professor/i.test(log.detail)) return 'Professor';
+    return 'Aluno';
+  }
+
+  get teachersFromCommunity(): SimulatedUser[] {
+    const teachers = this.simulatedUsers.filter(user => user.role === 'teacher');
+    const authors = [...this.forumPosts.flatMap(post => [post.author, ...post.replies.map(reply => reply.author)])];
+    for (const [index, rawName] of authors.entries()) {
+      const name = rawName.replace(/^prof\.?\s*/i, '').trim();
+      if (!name || teachers.some(user => user.name.toLowerCase() === name.toLowerCase() || user.name.toLowerCase().includes(name.toLowerCase()) || name.toLowerCase().includes(user.name.toLowerCase()))) continue;
+      const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+      teachers.push({id:`forum-teacher-${index}`,name,email:`${slug}@ediverso.edu.br`,role:'teacher',status:'Ativo',createdAt:'13/12/2026'});
+    }
+    return teachers;
+  }
+
+  get teacherStudentsProgress(): StudentProgressMetric[] {
+    const defaultStudents = [
+      {id:'student-3',name:'Lucas Santos',email:'lucas@ediverso.edu.br',role:'student' as const,status:'Ativo' as const,createdAt:'10/12/2026'},
+      {id:'student-4',name:'Beatriz Oliveira',email:'beatriz@ediverso.edu.br',role:'student' as const,status:'Ativo' as const,createdAt:'10/12/2026'},
+      {id:'student-5',name:'Gabriel Costa',email:'gabriel@ediverso.edu.br',role:'student' as const,status:'Ativo' as const,createdAt:'10/12/2026'}
+    ];
+    const students = [...this.simulatedUsers.filter(user => user.role === 'student')];
+    for (const student of defaultStudents) if (!students.some(item => item.email === student.email)) students.push(student);
+    const samples = [
+      {completed:4,performance:92,lastActivity:'Hoje, 09:15'},
+      {completed:3,performance:86,lastActivity:'Hoje, 08:40'},
+      {completed:2,performance:78,lastActivity:'Ontem, 16:20'},
+      {completed:1,performance:71,lastActivity:'Ontem, 14:05'},
+      {completed:4,performance:95,lastActivity:'12/12/2026, 11:30'}
+    ];
+    const total = this.facade.studentModules.length;
+    return students.map((student,index) => {
+      const sample = samples[index % samples.length];
+      const completed = Math.min(total, sample.completed);
+      return {...student,completed,total,performance:sample.performance,progressPercent:total ? Math.round(completed / total * 100) : 0,lastActivity:sample.lastActivity};
+    });
   }
 
   moduleTeacherName(module: LearningModule): string {
@@ -162,7 +207,7 @@ export class App {
   }
 
   get adminTeacherMetrics() {
-    return this.simulatedUsers.filter(user => user.role === 'teacher').map((teacher, index) => {
+    return this.teachersFromCommunity.map((teacher, index) => {
       const ownedModules = this.facade.allModules.filter(module => this.moduleTeacherName(module) === teacher.name);
       const base = this.demoClassMetrics[index % this.demoClassMetrics.length];
       const enrolled = Math.max(0, base.students - index * 2);
