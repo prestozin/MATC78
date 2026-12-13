@@ -23,10 +23,14 @@ export class App {
   activeUserEmail = 'ana@ediverso.edu.br';
   adminTab: 'overview' | 'users' | 'content' | 'metrics' | 'logs' = 'overview';
   forumCategory = 'Todos';
-  loginRole: 'admin' | 'teacher' | 'student' = 'student';
+  newForumCategory = 'Geral';
+  showForumFilters = false;
+  showForumComposer = false;
+  expandedModuleInsights: number | null = null;
+  loginRole: 'admin' | 'teacher' | 'student' = 'admin';
   loginName = '';
-  loginEmail = '';
-  loginPassword = '';
+  loginEmail = 'admin@ediverso.edu.br';
+  loginPassword = '123456';
   newUserName = '';
   newUserEmail = '';
   newUserRole: 'teacher' | 'student' = 'student';
@@ -69,7 +73,7 @@ export class App {
       this.facade.showToast('Informe seu e-mail e sua senha para continuar.');
       return;
     }
-    this.loginAs(this.loginRole);
+    this.loginAs('admin');
   }
 
   loginAs(role: 'admin' | 'teacher' | 'student'): void {
@@ -167,11 +171,32 @@ export class App {
     const title = this.forumTitle.trim();
     const body = this.forumBody.trim();
     if (!title || !body) { this.facade.showToast('Preencha o título e a mensagem.'); return; }
-    this.forumPosts = [{id:this.newId(),title,body,author:this.activeUserName,role:this.profileLabel(this.activeProfile),category:this.forumCategory === 'Todos' ? 'Geral' : this.forumCategory,createdAt:new Date().toLocaleString('pt-BR'),replies:[]}, ...this.forumPosts];
+    this.forumPosts = [{id:this.newId(),title,body,author:this.activeUserName,role:this.profileLabel(this.activeProfile),category:this.newForumCategory,createdAt:new Date().toLocaleString('pt-BR'),replies:[]}, ...this.forumPosts];
     this.persistLocal('ediverso-forum', this.forumPosts);
     this.addLog('Publicação no fórum', this.activeUserName, title);
     this.forumTitle = '';
     this.forumBody = '';
+    this.newForumCategory = 'Geral';
+    this.showForumComposer = false;
+  }
+
+  deleteForumPost(postId: string): void {
+    if (!this.isAdmin) return;
+    const post = this.forumPosts.find(item => item.id === postId);
+    if (!post) return;
+    this.forumPosts = this.forumPosts.filter(item => item.id !== postId);
+    this.persistLocal('ediverso-forum', this.forumPosts);
+    this.addLog('Discussão removida', this.activeUserName, post.title);
+  }
+
+  deleteForumReply(postId: string, replyId: string): void {
+    if (!this.isAdmin) return;
+    const post = this.forumPosts.find(item => item.id === postId);
+    const reply = post?.replies.find(item => item.id === replyId);
+    if (!post || !reply) return;
+    this.forumPosts = this.forumPosts.map(item => item.id === postId ? {...item,replies:item.replies.filter(answer => answer.id !== replyId)} : item);
+    this.persistLocal('ediverso-forum', this.forumPosts);
+    this.addLog('Resposta removida', this.activeUserName, `Discussão: ${post.title}`);
   }
 
   replyToPost(postId: string, body: string): void {
@@ -180,6 +205,24 @@ export class App {
     this.forumPosts = this.forumPosts.map(post => post.id === postId ? {...post,replies:[...post.replies,{id:this.newId(),author:this.activeUserName,body:message,createdAt:new Date().toLocaleString('pt-BR')}] } : post);
     this.persistLocal('ediverso-forum', this.forumPosts);
     this.addLog('Resposta no fórum', this.activeUserName, 'Resposta adicionada a uma discussão');
+  }
+
+  toggleModuleInsights(module: LearningModule): void {
+    this.expandedModuleInsights = this.expandedModuleInsights === module.id ? null : module.id;
+  }
+
+  moduleMetrics(module: LearningModule) {
+    const index = Math.max(0, this.facade.allModules.findIndex(item => item.id === module.id));
+    const sample = this.demoClassMetrics[index % this.demoClassMetrics.length];
+    const enrolled = sample.students;
+    const passed = Math.round(enrolled * sample.performance / 100);
+    const failed = enrolled - passed;
+    const completed = Math.min(enrolled, sample.completed);
+    return { enrolled, completed, passed, failed, performance: sample.performance, completionRate: Math.round(completed / enrolled * 100), attempts: enrolled + Math.round(enrolled * .35), averageTime: 12 + (index % 4) * 3 };
+  }
+
+  contentLogs(module: LearningModule): SystemLog[] {
+    return this.systemLogs.filter(log => log.detail === module.title || log.detail.includes(module.title)).slice(0, 8);
   }
 
   get filteredForumPosts() {
@@ -200,7 +243,7 @@ export class App {
   ];
 
   get demoModuleMetrics() {
-    return this.facade.allModules.filter(module => module.published !== false).map((module, index) => {
+    return this.facade.allModules.map((module, index) => {
       const sample = this.demoClassMetrics[index % this.demoClassMetrics.length];
       const completed = Math.min(sample.completed, sample.students);
       return {
