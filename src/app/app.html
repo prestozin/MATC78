@@ -98,6 +98,7 @@
         <button [class.active]="adminTab === 'overview'" (click)="adminTab = 'overview'"><span>⌂</span> Visão geral</button>
         <button [class.active]="adminTab === 'users'" (click)="adminTab = 'users'"><span>♙</span> Usuários</button>
         <button [class.active]="adminTab === 'content'" (click)="adminTab = 'content'"><span>▤</span> Conteúdos</button>
+        <button [class.active]="adminTab === 'metrics'" (click)="adminTab = 'metrics'"><span>▥</span> Métricas</button>
         <button [class.active]="adminTab === 'logs'" (click)="adminTab = 'logs'"><span>◷</span> Logs do sistema</button>
         
       </aside>
@@ -243,7 +244,11 @@
               <article class="teacher-module-row"><span class="teacher-module-number">{{ module.id }}</span><div class="teacher-module-copy"><strong>{{ module.title }}</strong><small>{{ module.axis ?? 'Eixo não definido' }} · {{ module.grade ?? 'Ano não definido' }}</small></div><span class="publish-state" [class.draft]="module.published === false">{{ module.published === false ? 'Rascunho' : 'Publicado' }}</span><button class="teacher-small-button" (click)="editModule(module)">Editar</button></article>
             }
           </div>
-          
+          <div class="teacher-overview-extra">
+            <article class="admin-info-card"><h3>Indicadores de aprendizagem</h3><div class="content-insight-stats"><div><strong>{{ demoTotalStudents }}</strong><small>alunos acompanhados</small></div><div><strong>{{ demoTotalCompletions }}</strong><small>conclusões</small></div><div><strong>{{ demoAveragePerformance }}%</strong><small>aproveitamento médio</small></div><div><strong>{{ demoTotalEnrollments }}</strong><small>participações</small></div></div><button class="teacher-text-button" (click)="teacherTab = 'metrics'">Ver métricas detalhadas →</button></article>
+            <article class="admin-info-card"><h3>Atividade recente</h3>@for (log of systemLogs.slice(0,4); track log.id) {<div class="admin-log-row"><strong>{{ log.action }}</strong><small>{{ log.actor }} · {{ log.time }}</small></div>} @if (!systemLogs.length) {<small>Nenhuma atividade registrada.</small>}</article>
+            <article class="admin-info-card"><h3>Resumo dos conteúdos</h3><div class="admin-compact-row"><span class="profile-role-icon">✓</span><span><strong>{{ facade.allModules.filter(module => module.published !== false).length }} publicados</strong><small>Disponíveis aos estudantes</small></span></div><div class="admin-compact-row"><span class="profile-role-icon teacher-icon">✎</span><span><strong>{{ facade.allModules.filter(module => module.published === false).length }} rascunhos</strong><small>Em preparação ou revisão</small></span></div><div class="admin-compact-row"><span class="profile-role-icon student-icon">▤</span><span><strong>{{ totalActivities }} atividades</strong><small>Distribuídas nos módulos</small></span></div></article>
+          </div>
         }
 
         @if (teacherTab === 'content') {
