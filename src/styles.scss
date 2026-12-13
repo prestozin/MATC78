@@ -890,3 +890,19 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 .log-filter{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:800}
 .log-filter select{min-width:190px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:700 11px Nunito,sans-serif}
 @media(max-width:760px){.forum-post-moderation{grid-column:1;margin-top:4px}.log-filter{align-items:stretch;flex-direction:column}.log-filter select{width:100%}}
+
+
+/* Alinhamento à esquerda e atalhos para detalhamento de estudantes. */
+.teacher-module-card-top{justify-content:flex-start!important}
+.teacher-module-card-top .publish-state{order:1!important;margin-right:0!important}
+.teacher-module-card-top .teacher-module-number{order:2!important}
+.teacher-module-row .publish-state{order:-1!important;margin-left:0!important;margin-right:8px!important}
+.metric-drilldown{display:grid;gap:3px;width:100%;padding:10px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer}
+.metric-drilldown strong{font-size:21px}.metric-drilldown small{color:var(--green-dark);font-size:10px;font-weight:900}
+.metric-drilldown:hover{outline:2px solid var(--green);outline-offset:1px}
+.student-filter-context{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--soft);font-size:12px}
+.teacher-drilldown-students{display:grid;gap:10px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.teacher-drilldown-students h4{margin:0;font-size:13px}
+.forum-post-top .forum-delete-discussion{margin-left:auto;flex:0 0 auto;min-height:30px;padding:6px 10px;font-size:10px}
+.forum-post-moderation{display:none!important}
+@media(max-width:760px){.student-filter-context{align-items:flex-start;flex-direction:column}.forum-post-top{flex-wrap:wrap}.forum-post-top .forum-delete-discussion{margin-left:0}}
