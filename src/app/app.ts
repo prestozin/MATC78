@@ -93,7 +93,13 @@ export class App {
   }
 
   switchProfile(role: 'admin' | 'teacher' | 'student'): void {
+    this.loginEmail = role === 'teacher' ? 'marina@ediverso.edu.br' : role === 'student' ? 'ana@ediverso.edu.br' : 'admin@ediverso.edu.br';
+    this.loginName = '';
     this.loginAs(role);
+  }
+
+  canViewModuleInsights(module: LearningModule): boolean {
+    return this.isAdmin || (this.isTeacher && this.moduleTeacherName(module) === this.activeUserName);
   }
 
   logout(): void {
