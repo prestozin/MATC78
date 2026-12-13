@@ -6,6 +6,9 @@ export interface LearningStage {
   title: string;
   body: string;
   callout?: string;
+  media?: LearningResource;
+  mediaQuestions?: QuizQuestion[];
+  mediaQuestionStart?: number;
 }
 
 export interface QuizQuestion {
