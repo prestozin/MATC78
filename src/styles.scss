@@ -853,3 +853,6 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
  .teacher-module-copy{flex:1 1 calc(100% - 110px)}
  .teacher-student-last{display:none}
 }
+
+.teacher-module-row .publish-state{order:-1;flex:0 0 auto}
+.teacher-module-card-top{justify-content:flex-start;gap:10px}
