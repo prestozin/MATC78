@@ -856,3 +856,21 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 
 .teacher-module-row .publish-state{order:-1;flex:0 0 auto}
 .teacher-module-card-top{justify-content:flex-start;gap:10px}
+
+
+/* Desempenho individual, pesquisa de estudantes e métricas por atividade. */
+.student-search{display:flex;align-items:center;gap:10px;max-width:520px;margin:18px 0;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted)}
+.student-search>span{font-size:21px}.student-search input{width:100%;min-width:0;min-height:48px;border:0;outline:0;background:transparent;color:var(--ink);font:700 13px Nunito,sans-serif}
+.student-performance-list{display:grid;gap:12px}.student-performance-card{padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.student-performance-heading{display:flex;align-items:center;gap:11px;min-width:0}.student-performance-heading>div{display:grid;gap:3px;flex:1;min-width:0}.student-performance-heading>div strong{font-size:14px}.student-performance-heading>div small{overflow-wrap:anywhere;color:var(--muted);font-size:10px}
+.student-performance-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px}
+.student-performance-stats>div,.student-performance-details>div{display:grid;gap:3px;padding:11px;border-radius:10px;background:var(--soft)}
+.student-performance-stats strong{font-size:20px}.student-performance-stats small,.student-performance-details span{color:var(--muted);font-size:10px}
+.student-performance-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+.student-performance-details strong{font-size:12px;overflow-wrap:anywhere}
+.activity-preview-list>div{display:grid;gap:8px;padding:13px 0;border-top:1px solid var(--line)}
+.activity-preview-heading{display:grid;gap:3px}.activity-preview-heading strong{font-size:12px}.activity-preview-heading small{color:var(--muted);font-size:10px}
+.activity-metric-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.activity-metric-strip>span{display:grid;gap:2px;padding:9px;border-radius:9px;background:var(--soft)}
+.activity-metric-strip strong{font-size:16px}.activity-metric-strip small{color:var(--muted);font-size:9px}
+@media(max-width:760px){.student-performance-heading{flex-wrap:wrap}.student-performance-heading>button{width:100%}.student-performance-stats{gap:6px}.student-performance-stats>div{padding:9px 7px}.student-performance-stats strong{font-size:17px}.student-performance-stats small{font-size:9px}.activity-metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
