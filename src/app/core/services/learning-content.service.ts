@@ -21,14 +21,28 @@ export class LearningContentService {
       // edições, atividades, progresso ou recursos cadastrados pelo professor.
       const merged = parsed.map(savedModule => {
         const seedModule = MODULES.find(module => module.id === savedModule.id);
+        const migratedMediaIds = new Set([
+          'm1-audio-poema', 'm1-video-indigena', 'm2-audio-bolinho',
+          'm2-video-respeito', 'm4-audio-acessibilidade', 'm5-video-afrominuto'
+        ]);
         const seedResources = seedModule?.resources ?? [];
-        const savedResources = savedModule.resources ?? [];
+        const savedResources = (savedModule.resources ?? []).filter(resource => !migratedMediaIds.has(resource.id));
         const resourcesById = new Map(seedResources.map(resource => [resource.id, resource]));
         savedResources.forEach(resource => resourcesById.set(resource.id, resource));
-        return {
-          ...savedModule,
-          resources: [...resourcesById.values()]
-        };
+
+        const quiz = [...(savedModule.quiz ?? [])];
+        const stages = (savedModule.stages ?? []).map((savedStage, index) => {
+          const seedStage = seedModule?.stages.find(stage => stage.title === savedStage.title)
+            ?? seedModule?.stages[index];
+          if (!seedStage?.media || !seedStage.mediaQuestions?.length) return savedStage;
+          seedStage.mediaQuestions.forEach(question => {
+            if (!quiz.some(existing => existing.q === question.q)) quiz.push(question);
+          });
+          const mediaQuestionStart = quiz.findIndex(question => question.q === seedStage.mediaQuestions?.[0].q);
+          return { ...savedStage, media: seedStage.media, mediaQuestions: seedStage.mediaQuestions, mediaQuestionStart };
+        });
+
+        return { ...savedModule, stages, quiz, resources: [...resourcesById.values()] };
       });
 
       localStorage.setItem(CONTENT_KEY, JSON.stringify(merged));
