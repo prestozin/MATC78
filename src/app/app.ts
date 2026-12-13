@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { LearningFacade } from './core/facades/learning.facade';
 import { LearningModule, QuizQuestion } from './models/learning.models';
 
@@ -62,8 +63,14 @@ export class App {
   teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
 
-  constructor(readonly facade: LearningFacade) {
+  constructor(readonly facade: LearningFacade, private readonly sanitizer: DomSanitizer) {
     this.ensureSampleLogs();
+  }
+
+  embeddedVideoUrl(url: string): SafeResourceUrl {
+    const youtubeId = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/)?.[1];
+    const embedUrl = youtubeId ? `https://www.youtube-nocookie.com/embed/${youtubeId}` : url;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl);
   }
 
   private ensureSampleLogs(): void {
