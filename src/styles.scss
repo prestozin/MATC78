@@ -928,3 +928,10 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 .student-resource-image{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:10px;background:var(--soft)}
 .student-resource-link{display:inline-block;margin:10px 0 0 47px;color:var(--green-dark);font-size:11px;font-weight:900;text-decoration:none}
 .student-resource-link:hover{text-decoration:underline}
+
+
+/* Ordem definitiva: número do conteúdo antes do status de publicação. */
+.teacher-module-card-top .teacher-module-number{order:0!important}
+.teacher-module-card-top .publish-state{order:1!important}
+.teacher-module-row .teacher-module-number{order:0!important}
+.teacher-module-row .publish-state{order:2!important;margin-left:0!important;margin-right:0!important}
