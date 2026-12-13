@@ -874,3 +874,19 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 .activity-metric-strip>span{display:grid;gap:2px;padding:9px;border-radius:9px;background:var(--soft)}
 .activity-metric-strip strong{font-size:16px}.activity-metric-strip small{color:var(--muted);font-size:9px}
 @media(max-width:760px){.student-performance-heading{flex-wrap:wrap}.student-performance-heading>button{width:100%}.student-performance-stats{gap:6px}.student-performance-stats>div{padding:9px 7px}.student-performance-stats strong{font-size:17px}.student-performance-stats small{font-size:9px}.activity-metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Alinhamento dos identificadores, confirmações visuais e filtros de auditoria. */
+.teacher-module-card-top{justify-content:flex-end}
+.teacher-module-card-top .publish-state{order:1}
+.teacher-module-card-top .teacher-module-number{order:2}
+.teacher-module-row .publish-state{order:initial;margin-left:auto}
+.teacher-danger-button{background:#b8322d!important;color:#fff!important;border:1px solid #982923!important;box-shadow:0 2px 0 #84221e}
+.teacher-danger-button:hover{background:#922722!important;color:#fff!important}
+.forum-post-moderation{grid-column:2;display:flex;justify-content:flex-end;align-items:center;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.forum-post-moderation .teacher-danger-button{min-height:36px;padding:8px 14px}
+.forum-reply-delete{align-self:center;flex:0 0 auto;padding:7px 11px;border:1px solid #982923;border-radius:8px;background:#b8322d;color:#fff;font-size:10px;font-weight:900}
+.forum-reply-delete:hover{background:#922722;color:#fff}
+.log-filter{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:800}
+.log-filter select{min-width:190px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:700 11px Nunito,sans-serif}
+@media(max-width:760px){.forum-post-moderation{grid-column:1;margin-top:4px}.log-filter{align-items:stretch;flex-direction:column}.log-filter select{width:100%}}
