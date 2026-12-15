@@ -988,6 +988,9 @@ body[data-contrast="high"] :is(input,textarea,select){background:#000!important;
 body[data-contrast="high"] input::placeholder,
 body[data-contrast="high"] textarea::placeholder{color:#dce6ef!important;opacity:1}
 body[data-contrast="high"] :is(.avatar,.brand-mascot,.mascot,.side-icon,.metric-icon,.unit-marker span,.lesson-media-heading>span){background:#000!important;color:#39c5ff!important;border:2px solid #39c5ff!important}
+/* Ícones decorativos: fundo azul e símbolo branco para manter contraste no light e dark. */
+body[data-contrast="high"] :is(.active-module-icon,.metric-icon,.activity-type-icon,.mediation-icon,.profile-role-icon,.admin-icon,.teacher-icon,.student-icon,.mini-mascot,.side-icon,.unit-marker span,.lesson-media-heading>span){background:#005fcc!important;color:#fff!important;border:2px solid #39c5ff!important}
+body[data-contrast="high"] :is(.active-module-icon,.metric-icon,.activity-type-icon,.mediation-icon,.profile-role-icon,.admin-icon,.teacher-icon,.student-icon,.mini-mascot,.side-icon,.unit-marker span,.lesson-media-heading>span) *{color:#fff!important}
 body[data-contrast="high"] :is(.teacher-danger-button,.forum-reply-delete,.forum-delete-discussion){background:#b42318!important;color:#fff!important;border:2px solid #fff!important}
 body[data-contrast="high"] :focus-visible{outline:4px solid #39c5ff!important;outline-offset:3px!important}
 @media(max-width:760px){.contrast-toggle{min-width:38px;padding:6px 9px}.contrast-toggle-label{display:none}}
