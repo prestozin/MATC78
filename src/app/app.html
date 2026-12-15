@@ -18,6 +18,7 @@
         @if (isAdmin || isTeacher) { <button class="role-switch" (click)="openForum()">Fórum da comunidade</button> }
         @if (!isAdmin && !isTeacher) { <div class="streak"><span>★</span><strong>{{ facade.progress().stars }}</strong><small>estrelas</small></div> }
         <div class="theme-switch" aria-label="Tema"><button [class.active]="facade.theme() === 'light'" (click)="facade.toggleTheme('light')" aria-label="Tema claro">☀</button><button [class.active]="facade.theme() === 'dark'" (click)="facade.toggleTheme('dark')" aria-label="Tema escuro">☾</button></div>
+        <button class="contrast-toggle" type="button" [class.active]="highContrast" [attr.aria-pressed]="highContrast" (click)="toggleHighContrast()" aria-label="Alternar modo de alto contraste" title="Modo de alto contraste"><span aria-hidden="true">◐</span><span class="contrast-toggle-label">Alto contraste</span></button>
         <div class="profile-menu-wrap">
           <button class="profile-trigger" type="button" [attr.aria-expanded]="showProfileMenu" (click)="showProfileMenu = !showProfileMenu">
             <span class="avatar">{{ activeUserName.charAt(0).toUpperCase() }}</span><span class="profile-trigger-copy"><strong>{{ activeUserName }}</strong><small>{{ profileLabel(activeProfile) }}</small></span><span class="profile-chevron">⌄</span>
