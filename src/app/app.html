@@ -412,6 +412,8 @@
                   <div><strong>{{ student.performance }}%</strong><small>Aproveitamento</small></div>
                   <div><strong>{{ student.progressPercent }}%</strong><small>Progresso da trilha</small></div>
                 </div>
+                <div class="metrics-progress-label"><span>Progresso individual</span><strong>{{ student.progressPercent }}%</strong></div>
+                <div class="goal-track"><i [style.width.%]="student.progressPercent"></i></div>
                 @if (expandedStudentId === student.id) {
                   <div class="student-performance-details">
                     <div><span>Módulos não concluídos</span><strong>{{ student.total - student.completed }}</strong></div>
@@ -419,7 +421,6 @@
                     <div><span>Participação</span><strong>{{ student.completed + 2 }} atividades</strong></div>
                     <div><span>Taxa de conclusão</span><strong>{{ student.progressPercent }}%</strong></div>
                   </div>
-                  <div class="metrics-progress-label"><span>Progresso individual</span><strong>{{ student.progressPercent }}%</strong></div><div class="goal-track"><i [style.width.%]="student.progressPercent"></i></div>
                 }
               </article>
             }
