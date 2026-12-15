@@ -995,3 +995,58 @@ body[data-contrast="high"] .visual-mode-switch button{background:#000!important;
 body[data-contrast="high"] .visual-mode-switch button.active{background:#005fcc!important;color:#fff!important;border:2px solid #39c5ff!important}
 body[data-contrast="high"] :focus-visible{outline:4px solid #39c5ff!important;outline-offset:3px!important}
 @media(max-width:760px){.visual-mode-switch button{min-width:34px;padding:6px 7px}.visual-mode-switch button span{display:none}.login-appearance{align-items:flex-start;flex-direction:column}.login-appearance .visual-mode-switch{width:100%}.login-appearance .visual-mode-switch button{flex:1}}
+
+
+/* Correções de layout desktop: tabela de usuários, busca, mascote e fórum. */
+/* Manter a primeira célula como célula de tabela evita quebrar o alinhamento da linha. */
+.admin-table td:first-child{display:table-cell;min-width:150px}
+.admin-table td:first-child strong,.admin-table td:first-child small{display:block}
+.admin-table td:nth-child(2){min-width:190px;white-space:normal;overflow-wrap:anywhere}
+.admin-table td:last-child{width:1%;white-space:nowrap}
+.admin-table td,.admin-table th{vertical-align:middle}
+.admin-table td .teacher-danger-button{white-space:nowrap}
+
+/* A busca fica destacada apenas enquanto está em foco. */
+.student-search{transition:border-color .15s,background .15s,box-shadow .15s}
+.student-search:focus-within{border-color:var(--blue);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 22%,transparent)}
+.student-search input:focus{outline:0!important;box-shadow:none!important}
+
+/* A porcentagem acompanha visualmente a barra de progresso individual. */
+.student-performance-card>.metrics-progress-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:11px}
+.student-performance-card>.metrics-progress-label strong{font-size:13px}
+.student-performance-card>.goal-track{height:9px;margin-top:6px;overflow:hidden;border-radius:99px;background:var(--soft)}
+.student-performance-card>.goal-track i{display:block;height:100%;border-radius:inherit;background:var(--green);transition:width .2s}
+
+/* Estrutura única do fórum no desktop: autoria, conteúdo, respostas e formulário em sequência. */
+.forum-content{display:block!important;width:100%;min-width:0}
+.forum-discussions{display:grid;width:100%;min-width:0;gap:16px}
+.forum-post{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%;min-width:0;padding:20px}
+.forum-post-author-column{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:0 0 12px;border-right:0;border-bottom:1px solid var(--line)}
+.forum-post-author-column .forum-reply-count{margin-left:auto}
+.forum-post-content,.forum-replies,.forum-reply-form{grid-column:1;min-width:0;width:100%}
+.forum-post-content .forum-post-top{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.forum-post-content h2{overflow-wrap:anywhere}
+.forum-post-body{overflow-wrap:anywhere}
+.forum-replies{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.forum-reply{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:8px 0}
+.forum-reply>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.forum-reply-form{display:flex;align-items:stretch;gap:9px}
+.forum-reply-form input{flex:1;min-width:0}
+.forum-reply-form button{flex:0 0 auto}
+.forum-empty{width:100%;padding:30px;border:1px dashed var(--line);border-radius:14px;background:var(--surface);text-align:center}
+@media(min-width:761px){
+  .forum-page{max-width:1180px}
+  .forum-toolbar{justify-content:flex-end}
+  .forum-new-post{min-width:150px}
+}
+
+/* O rosto precisa manter uma superfície clara e traços escuros no alto contraste. */
+body[data-contrast="high"] .mascot-face{background:#fff!important;border:2px solid #39c5ff!important;box-shadow:none!important}
+body[data-contrast="high"] .mascot-face i{background:#000!important;border:0!important}
+body[data-contrast="high"] .mascot-face b{background:transparent!important;border:0!important;border-bottom:4px solid #000!important}
+body[data-contrast="high"] .brand-mascot .mascot-face{background:#fff!important}
+@media(max-width:760px){
+  .forum-post{padding:14px}
+  .forum-post-author-column{flex-direction:row;align-items:center}
+  .forum-reply-form{flex-direction:row}
+}
