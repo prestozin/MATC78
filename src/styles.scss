@@ -966,3 +966,8 @@ body[data-contrast="high"] :is(.teacher-danger-button,.forum-reply-delete,.forum
 body[data-contrast="high"] *{border-color:#fff!important;box-shadow:none!important}
 body[data-contrast="high"] :focus-visible{outline:4px solid #00e5ff!important;outline-offset:3px!important}
 @media(max-width:760px){.contrast-toggle{min-width:38px;padding:6px 9px}.contrast-toggle-label{display:none}}
+
+
+/* O fórum usa filtros no toolbar; não reservar coluna para uma sidebar removida. */
+.forum-content{grid-template-columns:minmax(0,1fr)}
+.forum-discussions{width:100%;min-width:0}
