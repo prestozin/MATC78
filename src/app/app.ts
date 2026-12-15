@@ -20,6 +20,7 @@ export class App {
   isAdmin = false;
   isLogin = true;
   showProfileMenu = false;
+  highContrast = false;
   activeProfile: 'admin' | 'teacher' | 'student' = 'student';
   activeUserName = 'Ana Clara';
   activeUserEmail = 'ana@ediverso.edu.br';
@@ -64,7 +65,20 @@ export class App {
   editingModule: LearningModule | null = null;
 
   constructor(readonly facade: LearningFacade, private readonly sanitizer: DomSanitizer) {
+    this.highContrast = this.loadLocal<boolean>('ediverso-high-contrast', false);
+    this.applyHighContrast();
     this.ensureSampleLogs();
+  }
+
+  toggleHighContrast(): void {
+    this.highContrast = !this.highContrast;
+    this.persistLocal('ediverso-high-contrast', this.highContrast);
+    this.applyHighContrast();
+  }
+
+  private applyHighContrast(): void {
+    if (this.highContrast) document.body.setAttribute('data-contrast', 'high');
+    else document.body.removeAttribute('data-contrast');
   }
 
   embeddedVideoUrl(url: string): SafeResourceUrl {
