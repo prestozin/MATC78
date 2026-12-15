@@ -967,7 +967,9 @@ body[data-contrast="high"]{
   --green:#39a7ff;--green-dark:#8bcaff;--blue:#39c5ff;--shadow:none;
   background:#000!important;color:#fff!important;
 }
-body[data-contrast="high"] *{color:#fff!important;box-shadow:none!important;border-color:#fff!important}
+body[data-contrast="high"] *{color:#fff!important;background-color:#000!important;box-shadow:none!important;border-color:#fff!important}
+body[data-contrast="high"] svg,body[data-contrast="high"] svg *{fill:#fff!important;stroke:#fff!important}
+body[data-contrast="high"] :is(.goal-track i,.progress-track i,.lesson-progress-fill){background:#39c5ff!important}
 body[data-contrast="high"] :is(html,body,.app-shell,.login-screen,.login-panel,.login-visual,.login-card,.topbar,main,section,article,aside,nav,header,footer,.dashboard,.simple-page,.lesson-page,.teacher-layout,.admin-layout,.forum-page,.forum-content,.forum-discussions,.right-rail,.side-card,.unit-card,.lesson-body,.badge-card,.teacher-sidebar,.admin-sidebar,.profile-dropdown,.forum-post,.forum-post-card,.student-resource,.student-activity,.admin-info-card,.teacher-card,.metric-card,.editor-item,.student-performance-card,.welcome-card,.journey-overview,.lesson-top,.lesson-media-activity,.lesson-callout,.encouragement,.achievement-summary,.editor-section,.teacher-module-card,.teacher-module-row,.teacher-metrics article,.mediation-card,.mediation-guidelines,.teacher-activity-row,.forum-composer,.forum-replies,.admin-table,.teacher-heading,.teacher-content,.admin-content){background:#000!important;color:#fff!important;border-color:#fff!important}
 body[data-contrast="high"] :is(button,.primary-button,.unit-button,.teacher-primary,.teacher-secondary-button,.teacher-small-button,.lesson-media-open,.forum-new-post,.forum-reply-form button,.login-submit,.visual-mode-switch button.active,.theme-switch button.active){background:#005fcc!important;color:#fff!important;border:2px solid #39c5ff!important}
 body[data-contrast="high"] :is(button:disabled,.unit-button:disabled){background:#303840!important;color:#fff!important;border:2px solid #fff!important;opacity:1!important}
