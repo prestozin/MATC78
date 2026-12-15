@@ -972,7 +972,8 @@ body[data-contrast="high"] *::after{
   border-color:#fff!important;
   box-shadow:none!important;
 }
-body[data-contrast="high"] :is(h1,h2,h3,h4,h5,p,span,strong,small,label,li,td,th,summary,legend,div,section,article,aside){color:#fff}
+body[data-contrast="high"] *{color:#fff!important}
+body[data-contrast="high"] :is(h1,h2,h3,h4,h5,p,span,strong,small,label,li,td,th,summary,legend,div,section,article,aside){color:#fff!important}
 body[data-contrast="high"] :is(.topbar,.unit-card,.side-card,.lesson-body,.badge-card,.secondary-button,.teacher-sidebar,.admin-sidebar,.profile-dropdown,.forum-post-card,.student-resource,.student-activity,.admin-info-card,.teacher-card,.metric-card,.editor-item,.student-performance-card,.admin-teacher-metric-card,.forum-post,.forum-reply,.content-insights,.student-filter-context,.mobile-section-menu,.forum-filter-popover,.welcome-card,.journey-overview,.lesson-top,.lesson-media-activity,.lesson-callout,.encouragement,.achievement-summary,.login-card,.login-visual,.editor-section,.teacher-module-card,.teacher-module-row,.teacher-metrics article,.mediation-card,.mediation-guidelines,.teacher-activity-row,.forum-composer,.forum-replies,.admin-table){background:#000!important;color:#fff!important;border:2px solid #fff!important}
 body[data-contrast="high"] :is(button,.primary-button,.unit-button,.teacher-primary,.teacher-secondary-button,.teacher-small-button,.lesson-media-open,.forum-new-post,.forum-reply-form button,.contrast-toggle.active,.theme-switch button.active){
   background:#005fcc!important;
