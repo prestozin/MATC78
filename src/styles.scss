@@ -947,50 +947,38 @@ body[data-theme='dark'] .mobile-section-options button.active{background:#203827
 .lesson-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
 
-/* Modo de alto contraste: independente do tema claro/escuro, com azul de alto destaque. */
-.contrast-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:6px 10px;border:2px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:11px;font-weight:900;white-space:nowrap}
-.contrast-toggle>span:first-child{font-size:17px}
-.contrast-toggle.active{border-color:#005fcc;background:#005fcc;color:#fff}
+/* Seletor único de aparência: os três modos controlam a interface inteira. */
+.visual-mode-switch{display:inline-flex;align-items:center;gap:3px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.visual-mode-switch button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font-size:11px;font-weight:900;white-space:nowrap}
+.visual-mode-switch button.active{background:var(--surface);border-color:var(--line);color:var(--green-dark);box-shadow:0 1px 3px #0002}
+.login-appearance{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:22px}
+.login-appearance-label{color:var(--muted);font-size:11px;font-weight:900}
+.login-card{transition:background .15s,color .15s}
+body[data-theme="dark"]{color-scheme:dark;--ink:#edf3f7;--muted:#b5c1ca;--paper:#101820;--surface:#18232d;--soft:#202e39;--line:#354653;--green:#69d52c;--green-dark:#9be56e;--blue:#55c7ff;--shadow:0 4px 0 #0b1117}
+body[data-theme="dark"] :is(.topbar,.side-card,.unit-card,.lesson-body,.badge-card,.teacher-sidebar,.admin-sidebar,.profile-dropdown,.forum-post,.forum-post-card,.student-resource,.student-activity,.admin-info-card,.teacher-card,.metric-card,.editor-item,.student-performance-card,.welcome-card,.journey-overview,.lesson-top,.lesson-media-activity,.lesson-callout,.encouragement,.achievement-summary,.login-card,.login-visual,.login-panel,.editor-section,.teacher-module-card,.teacher-module-row,.teacher-metrics article,.mediation-card,.mediation-guidelines,.teacher-activity-row,.forum-composer,.forum-replies,.admin-table){background:var(--surface);color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] :is(.brand,.top-nav button,.profile-trigger,.login-field,.login-field input,.login-field textarea,.login-field select){color:var(--ink)}
+body[data-theme="dark"] :is(.active-module-icon,.metric-icon,.activity-type-icon,.mediation-icon,.profile-role-icon,.mini-mascot,.side-icon,.unit-marker span,.lesson-media-heading>span){background:var(--soft);color:var(--green-dark)}
+body[data-theme="dark"] .visual-mode-switch{background:#101820;border-color:var(--line)}
+body[data-theme="dark"] .visual-mode-switch button{color:var(--ink)}
+body[data-theme="dark"] .visual-mode-switch button.active{background:#304353;color:#fff;border-color:#6b8292}
 body[data-contrast="high"]{
   color-scheme:dark;
-  --ink:#fff;
-  --muted:#f2f5f8;
-  --paper:#000;
-  --surface:#000;
-  --soft:#101820;
-  --line:#fff;
-  --green:#39a7ff;
-  --green-dark:#8bcaff;
-  --blue:#39c5ff;
-  --shadow:none;
-  background:#000!important;
-  color:#fff!important;
+  --ink:#fff;--muted:#fff;--paper:#000;--surface:#000;--soft:#101820;--line:#fff;
+  --green:#39a7ff;--green-dark:#8bcaff;--blue:#39c5ff;--shadow:none;
+  background:#000!important;color:#fff!important;
 }
-body[data-contrast="high"] *,
-body[data-contrast="high"] *::before,
-body[data-contrast="high"] *::after{
-  border-color:#fff!important;
-  box-shadow:none!important;
-}
-body[data-contrast="high"] *{color:#fff!important}
-body[data-contrast="high"] :is(h1,h2,h3,h4,h5,p,span,strong,small,label,li,td,th,summary,legend,div,section,article,aside){color:#fff!important}
-body[data-contrast="high"] :is(.topbar,.unit-card,.side-card,.lesson-body,.badge-card,.secondary-button,.teacher-sidebar,.admin-sidebar,.profile-dropdown,.forum-post-card,.student-resource,.student-activity,.admin-info-card,.teacher-card,.metric-card,.editor-item,.student-performance-card,.admin-teacher-metric-card,.forum-post,.forum-reply,.content-insights,.student-filter-context,.mobile-section-menu,.forum-filter-popover,.welcome-card,.journey-overview,.lesson-top,.lesson-media-activity,.lesson-callout,.encouragement,.achievement-summary,.login-card,.login-visual,.editor-section,.teacher-module-card,.teacher-module-row,.teacher-metrics article,.mediation-card,.mediation-guidelines,.teacher-activity-row,.forum-composer,.forum-replies,.admin-table){background:#000!important;color:#fff!important;border:2px solid #fff!important}
-body[data-contrast="high"] :is(button,.primary-button,.unit-button,.teacher-primary,.teacher-secondary-button,.teacher-small-button,.lesson-media-open,.forum-new-post,.forum-reply-form button,.contrast-toggle.active,.theme-switch button.active){
-  background:#005fcc!important;
-  color:#fff!important;
-  border:2px solid #39c5ff!important;
-}
+body[data-contrast="high"] *{color:#fff!important;box-shadow:none!important;border-color:#fff!important}
+body[data-contrast="high"] :is(html,body,.app-shell,.login-screen,.login-panel,.login-visual,.login-card,.topbar,main,section,article,aside,nav,header,footer,.dashboard,.simple-page,.lesson-page,.teacher-layout,.admin-layout,.forum-page,.forum-content,.forum-discussions,.right-rail,.side-card,.unit-card,.lesson-body,.badge-card,.teacher-sidebar,.admin-sidebar,.profile-dropdown,.forum-post,.forum-post-card,.student-resource,.student-activity,.admin-info-card,.teacher-card,.metric-card,.editor-item,.student-performance-card,.welcome-card,.journey-overview,.lesson-top,.lesson-media-activity,.lesson-callout,.encouragement,.achievement-summary,.editor-section,.teacher-module-card,.teacher-module-row,.teacher-metrics article,.mediation-card,.mediation-guidelines,.teacher-activity-row,.forum-composer,.forum-replies,.admin-table,.teacher-heading,.teacher-content,.admin-content){background:#000!important;color:#fff!important;border-color:#fff!important}
+body[data-contrast="high"] :is(button,.primary-button,.unit-button,.teacher-primary,.teacher-secondary-button,.teacher-small-button,.lesson-media-open,.forum-new-post,.forum-reply-form button,.login-submit,.visual-mode-switch button.active,.theme-switch button.active){background:#005fcc!important;color:#fff!important;border:2px solid #39c5ff!important}
 body[data-contrast="high"] :is(button:disabled,.unit-button:disabled){background:#303840!important;color:#fff!important;border:2px solid #fff!important;opacity:1!important}
-body[data-contrast="high"] a,
-body[data-contrast="high"] .student-resource-link,
-body[data-contrast="high"] .metric-drilldown small{color:#39c5ff!important;text-decoration:underline}
 body[data-contrast="high"] :is(input,textarea,select){background:#000!important;color:#fff!important;border:2px solid #fff!important}
-body[data-contrast="high"] input::placeholder,
-body[data-contrast="high"] textarea::placeholder{color:#dce6ef!important;opacity:1}
-body[data-contrast="high"] :is(.avatar,.brand-mascot,.mascot,.side-icon,.metric-icon,.unit-marker span,.lesson-media-heading>span){background:#000!important;color:#39c5ff!important;border:2px solid #39c5ff!important}
-/* Ícones decorativos: fundo azul e símbolo branco para manter contraste no light e dark. */
-body[data-contrast="high"] :is(.active-module-icon,.metric-icon,.activity-type-icon,.mediation-icon,.profile-role-icon,.admin-icon,.teacher-icon,.student-icon,.mini-mascot,.side-icon,.unit-marker span,.lesson-media-heading>span){background:#005fcc!important;color:#fff!important;border:2px solid #39c5ff!important}
-body[data-contrast="high"] :is(.active-module-icon,.metric-icon,.activity-type-icon,.mediation-icon,.profile-role-icon,.admin-icon,.teacher-icon,.student-icon,.mini-mascot,.side-icon,.unit-marker span,.lesson-media-heading>span) *{color:#fff!important}
+body[data-contrast="high"] :is(input,textarea)::placeholder{color:#dce6ef!important;opacity:1}
+body[data-contrast="high"] a,body[data-contrast="high"] .student-resource-link{color:#39c5ff!important;text-decoration:underline}
+body[data-contrast="high"] :is(.avatar,.brand-mascot,.mascot,.side-icon,.metric-icon,.unit-marker span,.lesson-media-heading>span,.active-module-icon,.activity-type-icon,.mediation-icon,.profile-role-icon,.admin-icon,.teacher-icon,.student-icon,.mini-mascot,.login-hero-mascot,.login-star){background:#005fcc!important;color:#fff!important;border:2px solid #39c5ff!important}
+body[data-contrast="high"] :is(.avatar,.brand-mascot,.mascot,.side-icon,.metric-icon,.unit-marker span,.lesson-media-heading>span,.active-module-icon,.activity-type-icon,.mediation-icon,.profile-role-icon,.admin-icon,.teacher-icon,.student-icon,.mini-mascot,.login-hero-mascot,.login-star) *{color:#fff!important}
 body[data-contrast="high"] :is(.teacher-danger-button,.forum-reply-delete,.forum-delete-discussion){background:#b42318!important;color:#fff!important;border:2px solid #fff!important}
+body[data-contrast="high"] .visual-mode-switch{background:#000!important;border:2px solid #fff!important}
+body[data-contrast="high"] .visual-mode-switch button{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body[data-contrast="high"] .visual-mode-switch button.active{background:#005fcc!important;color:#fff!important;border:2px solid #39c5ff!important}
 body[data-contrast="high"] :focus-visible{outline:4px solid #39c5ff!important;outline-offset:3px!important}
-@media(max-width:760px){.contrast-toggle{min-width:38px;padding:6px 9px}.contrast-toggle-label{display:none}}
+@media(max-width:760px){.visual-mode-switch button{min-width:34px;padding:6px 7px}.visual-mode-switch button span{display:none}.login-appearance{align-items:flex-start;flex-direction:column}.login-appearance .visual-mode-switch{width:100%}.login-appearance .visual-mode-switch button{flex:1}}
