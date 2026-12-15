@@ -20,7 +20,7 @@ export class App {
   isAdmin = false;
   isLogin = true;
   showProfileMenu = false;
-  highContrast = false;
+  visualMode: 'light' | 'dark' | 'contrast' = 'light';
   activeProfile: 'admin' | 'teacher' | 'student' = 'student';
   activeUserName = 'Ana Clara';
   activeUserEmail = 'ana@ediverso.edu.br';
@@ -65,19 +65,23 @@ export class App {
   editingModule: LearningModule | null = null;
 
   constructor(readonly facade: LearningFacade, private readonly sanitizer: DomSanitizer) {
-    this.highContrast = this.loadLocal<boolean>('ediverso-high-contrast', false);
-    this.applyHighContrast();
+    const savedMode = this.loadLocal<'light' | 'dark' | 'contrast' | null>('ediverso-visual-mode', null);
+    this.visualMode = savedMode ?? (this.loadLocal<boolean>('ediverso-high-contrast', false) ? 'contrast' : this.facade.theme());
+    this.applyVisualMode();
     this.ensureSampleLogs();
   }
 
-  toggleHighContrast(): void {
-    this.highContrast = !this.highContrast;
-    this.persistLocal('ediverso-high-contrast', this.highContrast);
-    this.applyHighContrast();
+  setVisualMode(mode: 'light' | 'dark' | 'contrast'): void {
+    this.visualMode = mode;
+    this.persistLocal('ediverso-visual-mode', mode);
+    this.persistLocal('ediverso-high-contrast', mode === 'contrast');
+    this.facade.toggleTheme(mode === 'dark' ? 'dark' : 'light');
+    this.applyVisualMode();
   }
 
-  private applyHighContrast(): void {
-    if (this.highContrast) document.body.setAttribute('data-contrast', 'high');
+  private applyVisualMode(): void {
+    document.body.dataset['theme'] = this.visualMode === 'dark' ? 'dark' : 'light';
+    if (this.visualMode === 'contrast') document.body.setAttribute('data-contrast', 'high');
     else document.body.removeAttribute('data-contrast');
   }
 
