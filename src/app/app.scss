@@ -7,3 +7,54 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--purple); outlin
   .stage-nav { gap: 7px; }
   .stage-pill { max-width: 100%; }
 }
+
+.grade-selector {
+  margin: 18px 0 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.grade-selector h3 {
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: 15px;
+}
+.grade-selector-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.grade-selector-options button {
+  min-width: 104px;
+  padding: 11px 17px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.grade-selector-options button:hover,
+.grade-selector-options button.active {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+.grade-content-heading { margin-top: 24px; }
+.teacher-empty-state {
+  padding: 28px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .grade-selector { padding: 15px; }
+  .grade-selector-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade-selector-options button { min-width: 0; }
+  .grade-content-heading { align-items: flex-start; flex-direction: column; }
+}
