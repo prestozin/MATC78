@@ -63,6 +63,7 @@ export class App {
   private moduleOwners: Record<string, string> = this.loadLocal<Record<string,string>>('ediverso-module-owners', {});
   teacherTab: 'overview' | 'content' | 'editor' | 'activities' | 'reports' | 'metrics' = 'overview';
   editingModule: LearningModule | null = null;
+  selectedModuleGrade: string | null = null;
 
   constructor(readonly facade: LearningFacade, private readonly sanitizer: DomSanitizer) {
     const savedMode = this.loadLocal<'light' | 'dark' | 'contrast' | null>('ediverso-visual-mode', null);
@@ -463,6 +464,24 @@ export class App {
     this.facade.navigate('home');
   }
 
+  get moduleGrades(): string[] {
+    const grades = new Set(this.facade.allModules.map(module => module.grade ?? 'Ano não definido'));
+    return [...grades].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  }
+
+  get teacherGradeModules(): LearningModule[] {
+    return this.facade.allModules.filter(module => module.grade === this.selectedModuleGrade);
+  }
+
+  get adminGradeModules(): LearningModule[] {
+    return this.facade.allModules.filter(module => module.grade === this.selectedModuleGrade);
+  }
+
+  selectModuleGrade(grade: string): void {
+    this.selectedModuleGrade = grade;
+    this.expandedModuleInsights = null;
+  }
+
   openAdminCreateModule(): void {
     this.createModule();
     this.isTeacher = false;
@@ -478,6 +497,10 @@ export class App {
   }
 
   createModule(): void {
+    if (!this.selectedModuleGrade) {
+      this.facade.showToast('Selecione uma série antes de criar um módulo.');
+      return;
+    }
     const nextId = Math.max(0, ...this.facade.allModules.map(module => module.id)) + 1;
     this.editingModule = {
       id: nextId,
@@ -489,7 +512,7 @@ export class App {
       color: '#5988c7',
       time: '10 min',
       axis: 'Diversidade Cultural',
-      grade: '1º ano',
+      grade: this.selectedModuleGrade,
       published: false,
       stages: [{ title: 'Nova lição', body: '', callout: '' }],
       quiz: [{ q: '', opts: ['', '', ''], a: 0, why: '' }],
